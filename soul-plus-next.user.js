@@ -160,6 +160,9 @@ function findConflictingOwner(myId) {
 
 function showConflictWarning(otherId) {
     if (document.querySelector('.rinsp-conflict-warning')) return;
+    const docEl = document.documentElement;
+    if (docEl && docEl.dataset.spnConflictShown) return;
+    if (docEl) docEl.dataset.spnConflictShown = '1';
     const names = {
         'soulplus-next-main': 'SoulPlus-Next 增强版',
         'soulplus-next-bugfix': 'SoulPlus-Next Bugfix 纯净修复版',
@@ -176,7 +179,15 @@ function showConflictWarning(otherId) {
     close.style.cssText = 'margin-left:12px;padding:2px 10px;cursor:pointer;';
     close.addEventListener('click', () => bar.remove());
     bar.appendChild(close);
-    (document.body || document.documentElement).appendChild(bar);
+    const host = document.body || document.documentElement;
+    if (host) {
+        host.appendChild(bar);
+    } else {
+        // document-start stage: defer until html/body exists
+        document.addEventListener('DOMContentLoaded', () => {
+            (document.body || document.documentElement).appendChild(bar);
+        }, { once: true });
+    }
 }
 
 function applyHeaderAdHiding(enabled) {
