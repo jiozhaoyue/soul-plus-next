@@ -1,11 +1,11 @@
-name: Release & Distribution
+name: Bugfix Validation
 
 on:
   push:
     branches:
-      - main
+      - bugfix
     tags:
-      - 'v*'
+      - 'bugfix-v*'
   workflow_dispatch:
 
 permissions:
@@ -27,19 +27,16 @@ jobs:
 
       - name: Validate Userscripts
         run: |
-          test -f soul-plus-next.user.js
           test -f soul-plus-next.bugfix.user.js
           test -f soul-plus-next.original.user.js
-          node --check soul-plus-next.user.js
           node --check soul-plus-next.bugfix.user.js
           node --check soul-plus-next.original.user.js
-          echo "Userscripts passed syntax validation and are ready for distribution."
+          echo "Bugfix userscripts passed syntax validation."
 
       - name: Create Release on Tag
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/bugfix-v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            soul-plus-next.user.js
             soul-plus-next.bugfix.user.js
           generate_release_notes: true

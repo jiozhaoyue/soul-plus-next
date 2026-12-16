@@ -1,88 +1,28 @@
-# SoulPlus-Next (魂+ Next)
+# SoulPlus-Next Bugfix（纯净修复版）
 
-面向南加 / 魂加 / 北加 / 白加 / 东加等 Plus 系列论坛（South-Plus、Soul-Plus、North-Plus 及相关镜像站）的现代化全功能体验增强脚本。
+面向南加 / 魂加 / 北加 / 白加 / 东加等 Plus 系列论坛的**最小侵入 Bug 修复版**脚本。
 
-本项目继承自经典浏览器扩展 [FetchTheMoon/soul-plus-plus-chrome-extension](https://github.com/FetchTheMoon/soul-plus-plus-chrome-extension)（Soul++）与油猴移植版《南加北加论坛强化脚本（凛+）》（SleazyFork ID: 454120，**上游仍在持续维护**）。SoulPlus-Next 在紧跟上游最新代码的基础上，提供两个独立的分支版本：
-
-- **SoulPlus-Next（增强版）**：激进改进，内置多项体验增强、性能优化与范围受限广告屏蔽。
-- **SoulPlus-Next Bugfix（纯净修复版）**：保守跟随上游，仅以最小侵入修复已知 Bug，方便偏好原汁原味的用户。
+本分支只做一件事：**紧跟上游《南加北加论坛强化脚本（凛+）》最新代码，仅修复已知 Bug**，不做任何激进改造或界面重做。适合偏好原汁原味、只想消除报错与异常的用户。
 
 ---
 
-## 为什么选择 SoulPlus-Next
+## 本分支包含什么
 
-- **不与上游冲突**：元数据、更新源、存储键与上游完全独立，`@namespace`、`@updateURL`、`@downloadURL` 均指向本仓库，绝不会劫持或覆盖凛版更新。
-- **绝不与凛版同时运行**：内置冲突检测，若检测到凛版或另一分支同时启用，后加载的脚本会自动停用并弹出醒目提示，避免双重注入。
-- **范围受限广告屏蔽**：只隐藏页面顶部 `#header` 内已知的固定推广位，**不拦截任何网络请求、不删除页面 DOM 节点**，与 uBlock Origin / AdGuard 等反广告扩展和平共存、互不干扰。
-- **上游同步**：增强版完整同步上游最新代码，同时叠加自身增强；Bugfix 版基于上游最新源码，仅保留 5 处最小修复。
+- 上游基线：`soul-plus-next.original.user.js`（上游原始代码镜像，零修改，用于差异比对）
+- 可安装脚本：`soul-plus-next.bugfix.user.js`（上游最新代码 + 最小侵入修复）
 
----
+### 最小侵入修复清单（5 处）
 
-## 版本对比
+1. **Fetch 上下文修复**：`fetchWithRetry` 内显式绑定 `unsafeWindow`/`window`，修复 Chromium / Edge 下 `TypeError: Failed to execute 'fetch' on 'Window': Illegal invocation`。
+2. **暗黑模式 CSS 语法修复**：修正 `color: color:` 拼写错误。
+3. **原生暗黑适配**：`html.rinsp-dark-mode` 增加 `color-scheme: dark;`。
+4. **Dark Reader 防二次反色**：`applyDarkTheme` 内动态注入 / 移除 `<meta name="darkreader-lock">`。
+5. **购买异常兜底**：购买失败时不再无条件整页刷新，改为在销售框内展示失败原因；`content outdated` 时仍保持刷新行为。
 
-| 特性 | SoulPlus-Next（增强版） | SoulPlus-Next Bugfix（纯净修复版） | 上游《凛+》 |
-| :--- | :---: | :---: | :---: |
-| 跟随上游最新代码 | 是（叠加增强） | 是（仅最小修复） | 上游本体 |
-| Fetch 上下文修复（Illegal invocation） | 是 | 是 | 否 |
-| 购买失败不整页刷新、即时展示原因 | 是 | 是 | 否 |
-| 暗黑模式 `color: color:` 语法修复 | 是 | 是 | 否 |
-| `color-scheme: dark` 原生暗黑适配 | 是 | 是 | 否 |
-| Dark Reader 防二次反色（`darkreader-lock`） | 是 | 是 | 否 |
-| 跨镜像域名 GM 配置同步 | 是 | 否 | 否 |
-| 免刷新回帖草稿自动清理 | 是 | 否 | 否 |
-| J / K 快捷翻页 + 弹窗防误触 | 是 | 否 | 否 |
-| 长列表 `content-visibility` 性能优化 | 是 | 否 | 否 |
-| 贤者模式图片遮罩增强（防闪烁） | 是 | 否 | 否 |
-| 范围受限顶部广告屏蔽（可开关） | 是 | 否 | 否 |
-| 同时启用冲突检测与提示 | 是 | 是 | 否 |
-| 独立更新源（不占用凛版） | 是 | 是 | 凛版自身更新源 |
+### 额外安全项（非功能改动）
 
-> 上游《凛+》持续维护中。SoulPlus-Next 只做增量增强，不替代、不冒充上游。
-
----
-
-## 核心功能
-
-### 1. 免刷新交互与智能草稿保护（增强版）
-- **购买免刷新**：异步拉取售价元数据并就地完成购买，不清空当前浏览上下文。
-- **回帖免刷新**：异步提交回帖并定位到新增楼层。
-- **草稿自动保存与恢复**：输入内容实时保存到本地草稿池，意外关闭页面后可自动还原；回帖成功后自动清理草稿，避免旧草稿反复弹出。
-
-### 2. 现代暗黑模式与反色保护（双版本）
-- 原生声明 `color-scheme: dark`，统一滚动条、表单控件与输入框的深色渲染。
-- 动态注入 `darkreader-lock`，防止 Dark Reader 等第三方反色扩展导致文字发白或双重反色。
-- 修复原版 CSS 语法错误（`color: color:`），消除控制台样式告警。
-
-### 3. 极速键盘导航与弹窗防误触（增强版）
-- 支持 `J` / `K` 键快速翻页，无延迟。
-- 弹窗上下文感知：当处于图墙、设置面板、搜索输入等状态时自动抑制快捷键，避免误翻页。
-
-### 4. 跨镜像域名配置同步（增强版）
-- 南+ 镜像域名众多（`south-plus.net`、`south-plus.org`、`soul-plus.net`、`north-plus.net`、`white-plus.net`、`east-plus.net` 等）。
-- 配置存储以 GM 存储作为跨域单一事实来源，切换镜像站不丢失偏好设置。
-
-### 5. 渲染性能与贤者模式（增强版）
-- 使用 `content-visibility: auto` 延迟绘制屏幕外的长楼层与列表，改善滚动帧率。
-- SFW 贤者模式对敏感图片即时脱敏、替换头像，并消除懒加载图片时的明暗闪烁。
-
-### 6. 范围受限广告屏蔽（增强版）
-- 仅隐藏 `#header` 内已知的固定推广位（顶部 logo 右侧推广链接、导航下方推广图条等），不触及帖子内容与站点原生图片。
-- 可在脚本设置中随时开关，亦可关闭以完全还原原貌。
-- **不拦截网络请求、不移除 DOM 节点、不注入任何外部规则列表**，可与反广告扩展同时使用而不冲突。
-
-### 7. 冲突检测（双版本）
-- 当检测到同一页面同时启用了凛版或 SoulPlus-Next 的另一分支时，后加载的脚本会自动停止并向页面顶部弹出红色提示条，提醒用户只保留一个脚本。
-- 冲突检测通过 DOM 共享标记与上游特征文本完成，不依赖脚本沙箱共享变量，兼容 Tampermonkey、ScriptCat、Violentmonkey。
-
----
-
-## 仓库文件说明
-
-| 文件名 | 说明 |
-| :--- | :--- |
-| [soul-plus-next.user.js](soul-plus-next.user.js) | **增强版**：上游最新代码 + 全部增强功能、广告屏蔽与冲突检测 |
-| [soul-plus-next.bugfix.user.js](soul-plus-next.bugfix.user.js) | **纯净修复版**：上游最新代码 + 5 处最小侵入修复与冲突检测 |
-| [soul-plus-next.original.user.js](soul-plus-next.original.user.js) | **上游基线存档**：上游原始代码镜像（零修改），用于差异比对与合规审查 |
+- **独立元数据与更新源**：`@name`、`@namespace`、`@updateURL`、`@downloadURL` 均指向本仓库 `bugfix` 分支，与凛版完全隔离。
+- **冲突检测**：与凛版或增强版同时启用时，后加载的脚本自动停用并弹出顶部红色提示条。
 
 ---
 
@@ -95,41 +35,18 @@
 - [Violentmonkey](https://violentmonkey.github.io/)
 
 ### 安装地址
+- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/bugfix/soul-plus-next.bugfix.user.js)
+- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@bugfix/soul-plus-next.bugfix.user.js)
 
-**增强版 SoulPlus-Next**
-- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js)
-- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.user.js)
-
-**纯净修复版 SoulPlus-Next Bugfix**
-- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js)
-- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.bugfix.user.js)
-
-> 请只安装其中一个分支，不要与凛版同时启用。
+> 请勿与凛版或 SoulPlus-Next 增强版同时启用。
 
 ---
 
 ## 自动更新
 
-- 脚本头部内建 `@updateURL` 与 `@downloadURL`，统一指向本仓库 `main` 分支，**与凛版的更新地址完全独立**。
-- 向 `main` 分支提交代码后，GitHub Actions 自动校验三个脚本的完整性，并在打标签时构建 Release 产物。
-- 客户端在脚本管理器例行检查更新时自动拉取最新版本。
-
----
-
-## 更新日志
-
-### 当前版本
-- 上游基线同步至最新代码（跟随上游持续维护）。
-- 新增范围受限顶部广告屏蔽，支持设置面板开关，不改动 DOM、不拦截网络。
-- 新增跨脚本冲突检测：与凛版或另一分支同时启用时自动停用后加载者并顶部提示。
-- 重写全部元数据与文档，彻底剔除对凛版更新 URL 的引用，准确标注上游维护状态。
-- 清理界面中残留的旧项目名称，统一为“魂+ Next / SoulPlus-Next”。
-
-### 更早版本
-- 修复 Chromium / Edge 下 `Illegal invocation` 异步错误。
-- 修复暗黑模式 CSS 语法错误并注入 `darkreader-lock` 防止与 Dark Reader 冲突。
-- 购买异常时在销售框显示失败原因，不再无条件整页刷新。
-- 增强版新增免刷新回帖草稿清理、J/K 快捷翻页弹窗防误触、跨镜像 GM 配置同步、长列表 `content-visibility` 优化与贤者模式遮罩增强。
+- 脚本头部内建 `@updateURL` / `@downloadURL`，指向本仓库 `bugfix` 分支。
+- 与凛版更新地址完全独立，不会劫持或覆盖凛版更新。
+- 如需完整增强、性能优化与范围受限广告屏蔽，请改用 [main 分支的增强版](https://github.com/jiozhaoyue/soul-plus-next)。
 
 ---
 
@@ -151,17 +68,14 @@
 
 ## 常见问题
 
-**Q: 会和反广告插件（uBlock Origin、AdGuard 等）冲突吗？**
-A: 不会。本脚本的广告屏蔽只通过 CSS 隐藏 `#header` 内固定的已知推广位，不拦截网络请求、不移除 DOM 节点、不添加任何规则列表，与反广告扩展的功能互不重叠。
+**Q: 这个分支和 main 分支有什么区别？**
+A: `bugfix` 分支只做最小侵入修复并紧跟上游；`main` 分支是激进改造版，带现代化界面组件、增强功能与广告屏蔽。两者互不依赖。
 
-**Q: 可以和凛版同时安装吗？**
-A: 可以同时安装，但同一页面只应启用一个。若同时启用，后加载的脚本会自动停止并弹出红色提示条，请到脚本管理器停用另一个后刷新。
+**Q: 会和凛版同时启用冲突吗？**
+A: 会检测并阻止。同一页面只允许一个脚本，后加载的脚本会自动停止并提示。
 
-**Q: 两个分支该选哪个？**
-A: 想要完整增强、性能优化与广告屏蔽选「增强版」；只想保守跟随上游、只修 Bug 选「纯净修复版」。
-
-**Q: 脚本会自动更新到凛版吗？**
-A: 不会。本仓库所有脚本的 `@updateURL` / `@downloadURL` 均指向 `jiozhaoyue/soul-plus-next`，与凛版更新源完全隔离。
+**Q: 上游凛版还在更新吗？**
+A: 是的，上游《凛+》持续维护中。本分支会跟随上游最新代码重新应用最小修复。
 
 ---
 
@@ -169,8 +83,8 @@ A: 不会。本仓库所有脚本的 `@updateURL` / `@downloadURL` 均指向 `ji
 
 - 本项目基于 [MIT License](LICENSE) 开源。
 - 致敬经典 Chrome 扩展 soul-plus-plus 原作者 FetchTheMoon。
-- 感谢油猴移植版《南加北加论坛强化脚本（凛+）》维护者 遠坂凛（tousakarin），上游仍在持续更新。
-- 后续维护、增强与重构由 jiozhaoyue 负责。
+- 感谢油猴移植版《南加北加论坛强化脚本（凛+）》维护者 遠坂凛（tousakarin）。
+- 后续维护与修复由 jiozhaoyue 负责。
 
 ---
 

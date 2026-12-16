@@ -52,8 +52,8 @@
 // @run-at       document-start
 // @homepageURL  https://github.com/jiozhaoyue/soul-plus-next
 // @supportURL   https://github.com/jiozhaoyue/soul-plus-next/issues
-// @updateURL    https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js
-// @downloadURL  https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js
+// @updateURL    https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/bugfix/soul-plus-next.bugfix.user.js
+// @downloadURL  https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/bugfix/soul-plus-next.bugfix.user.js
 // ==/UserScript==
 
 /* jshint undef: true, unused: true */
