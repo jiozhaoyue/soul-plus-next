@@ -4,8 +4,8 @@
 
 本项目继承自经典浏览器扩展 [FetchTheMoon/soul-plus-plus-chrome-extension](https://github.com/FetchTheMoon/soul-plus-plus-chrome-extension)（Soul++）与油猴移植版《南加北加论坛强化脚本（凛+）》（SleazyFork ID: 454120，**上游仍在持续维护**）。SoulPlus-Next 在紧跟上游最新代码的基础上，提供两个独立的分支版本：
 
-- **SoulPlus-Next（增强版）**：激进改进，内置多项体验增强、性能优化与范围受限广告屏蔽。
-- **SoulPlus-Next Bugfix（纯净修复版）**：保守跟随上游，仅以最小侵入修复已知 Bug，方便偏好原汁原味的用户。
+- **SoulPlus-Next（增强版，`main` 分支）**：激进改进，内置多项体验增强、性能优化、范围受限广告屏蔽与现代化界面组件层；采用 TypeScript + esbuild + Preact 工程化构建。
+- **SoulPlus-Next Bugfix（纯净修复版，`bugfix` 分支）**：保守跟随上游，仅以最小侵入修复已知 Bug，方便偏好原汁原味的用户；独立分支、独立更新源，与 `main` 互不影响。
 
 ---
 
@@ -73,6 +73,28 @@
 ### 7. 冲突检测（双版本）
 - 当检测到同一页面同时启用了凛版或 SoulPlus-Next 的另一分支时，后加载的脚本会自动停止并向页面顶部弹出红色提示条，提醒用户只保留一个脚本。
 - 冲突检测通过 DOM 共享标记与上游特征文本完成，不依赖脚本沙箱共享变量，兼容 Tampermonkey、ScriptCat、Violentmonkey。
+
+---
+
+## 工程化构建（仅 main 增强版）
+
+增强版源码位于 `src/`，采用 **TypeScript + esbuild + Preact** 构建：
+
+- `src/legacy/legacy-core.js`：现有完整的用户脚本实现（渐进式迁移尚未拆分完，保持功能不回归）。
+- `src/modern/`：Preact 现代化界面组件层（顶部快捷工具条、设置面板、开关绑定与现代化皮肤样式）。
+- `src/main.ts`：入口，加载 legacy 核心并在 DOM 就绪后挂载现代组件层。
+- `src/userscript.meta.js`：userscript 元数据头部。
+
+```bash
+npm install          # 安装 esbuild / typescript / preact
+npm run build        # 构建生成 soul-plus-next.user.js
+npm run typecheck    # TypeScript 类型检查
+npm run check        # 语法检查
+```
+
+构建产物 `soul-plus-next.user.js` 为自包含 IIFE，无外部依赖，可直接安装；`legacy-core.js` 的原有功能与全部修复保持不变。
+
+> `bugfix` 分支为独立分支，不包含此工程化层，保持单文件最小侵入形态。
 
 ---
 

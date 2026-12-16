@@ -1,68 +1,10 @@
-// ==UserScript==
-// @license      MIT
-// @name         魂+ Next Bugfix (SoulPlus-Next 纯净修复版)
-// @name:zh-CN   魂+ Next Bugfix (SoulPlus-Next 纯净修复版)
-// @name:en      SoulPlus-Next Bugfix (Pure Bugfix Edition)
-// @version      102.1
-// @description  魂+ Next 纯净 Bug 修复版：跟随凛版最新代码，仅以最小侵入修复 fetch 上下文异常、暗黑样式与购买异常
-// @description:zh-CN 魂+ Next 纯净 Bug 修复版：跟随凛版最新代码，仅以最小侵入修复 fetch 上下文异常、暗黑样式与购买异常
-// @description:en Pure minimal bugfix edition for SoulPlus-Next / soul-plus-plus: follows latest upstream and fixes fetch context errors, dark reader styling, and purchase exceptions.
-// @author       jiozhaoyue (based on soul-plus-plus & 遠坂凛)
-// @namespace    https://github.com/jiozhaoyue/soul-plus-next
-// @icon         data:image/gif;base64,R0lGODlhEAAQAKIAAKIbG8dXV/339+atrfHMzOGXl9d3d7QxMSH5BAAAAAAALAAAAAAQABAAAANSKBPX0Ma8MBR7GBA5y81AdIihgxWW+I0PsURVAQoXNQwtB0EolYOTza0HPI0EtCKug5RlAsjZwtQSPJGEqIljGGa3IN+EJT55XDnUdHwgOCiCBAA7
-// @grant        unsafeWindow
-// @grant        GM.getValue
-// @grant        GM.setValue
-// @grant        GM.deleteValue
-// @grant        GM.listValues
-// @grant        GM.notification
-// @grant        GM.openInTab
-// @grant        GM.registerMenuCommand
-// @grant        GM_getValue
-// @grant        GM_setValue
-// @grant        GM_deleteValue
-// @grant        GM_listValues
-// @grant        GM_notification
-// @grant        GM_openInTab
-// @grant        GM_registerMenuCommand
-// @match        *://*.east-plus.net/*
-// @match        *://east-plus.net/*
-// @match        *://*.south-plus.net/*
-// @match        *://south-plus.net/*
-// @match        *://*.south-plus.org/*
-// @match        *://south-plus.org/*
-// @match        *://*.white-plus.net/*
-// @match        *://white-plus.net/*
-// @match        *://*.north-plus.net/*
-// @match        *://north-plus.net/*
-// @match        *://*.level-plus.net/*
-// @match        *://level-plus.net/*
-// @match        *://*.soul-plus.net/*
-// @match        *://soul-plus.net/*
-// @match        *://*.snow-plus.net/*
-// @match        *://snow-plus.net/*
-// @match        *://*.spring-plus.net/*
-// @match        *://spring-plus.net/*
-// @match        *://*.summer-plus.net/*
-// @match        *://summer-plus.net/*
-// @match        *://*.blue-plus.net/*
-// @match        *://blue-plus.net/*
-// @match        *://*.imoutolove.me/*
-// @match        *://imoutolove.me/*
-// @run-at       document-start
-// @homepageURL  https://github.com/jiozhaoyue/soul-plus-next
-// @supportURL   https://github.com/jiozhaoyue/soul-plus-next/issues
-// @updateURL    https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js
-// @downloadURL  https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js
-// ==/UserScript==
-
 /* jshint undef: true, unused: true */
 /* jshint -W107, -W098, -W069 */
 /* globals unsafeWindow, window, document, navigator, atob, btoa, location, localStorage, fetch, console, alert, confirm, prompt, setInterval, setTimeout, clearTimeout, FileReader, FormData, Blob, URL, URLSearchParams, TextEncoder, CompressionStream, DecompressionStream, Response, MutationObserver, DOMParser, GM, GM_getValue, GM_setValue, GM_deleteValue, GM_listValues, GM_notification, GM_openInTab, GM_registerMenuCommand */
 
 const VERSION_MAJOR = 102;
-const VERSION_FULL = 10201;
-const VERSION_TEXT = '102.1';
+const VERSION_FULL = 10202;
+const VERSION_TEXT = '102.2';
 
 function initGM() {
     let gmExists = false;
@@ -109,16 +51,21 @@ const INTRO_POST = document.location.origin + '/read.php?tid-2086932.html';
 GM.registerMenuCommand('打开功能简介帖 (茶館)', () => GM.openInTab(INTRO_POST, false));
 GM.registerMenuCommand('打开设置 (个人首页)', () => GM.openInTab(document.location.origin + '/u.php', false));
 
-/* ===== SoulPlus-Next Bugfix: cross-script conflict detection ===== */
+/* ===== SoulPlus-Next: cross-script conflict detection + scoped header ad hiding ===== */
 // Userscript sandboxes do not share `window`, so ownership is recorded on the shared DOM.
-const MY_SCRIPT_ID = 'soulplus-next-bugfix';
-function claimBugfixOwnership(myId) {
+// Both SoulPlus-Next variants claim `data-spn-owner`; upstream 凛+ is detected via the
+// shared `data-rinsp-installed` marker and its unique injected CSS label.
+const MY_SCRIPT_ID = 'soulplus-next-main';
+
+function claimScriptOwnership(myId) {
     try {
         const claimed = document.documentElement.getAttribute('data-spn-owner') || '';
         if (claimed && claimed !== myId) {
             return { conflict: claimed };
         }
         if (!claimed) {
+            // If the upstream script already started (it owns data-rinsp-installed but wrote
+            // no SoulPlus-Next owner), treat it as an upstream conflict.
             if (document.documentElement.dataset.rinspInstalled) {
                 return { conflict: 'rin-plus-upstream' };
             }
@@ -126,11 +73,19 @@ function claimBugfixOwnership(myId) {
         }
         document.documentElement.setAttribute('data-rinsp-script-owners', myId);
         const meta = document.querySelector('meta[name="soulplus-next-owner"]');
-        if (!meta) (document.head || document.documentElement).appendChild(Object.assign(document.createElement('meta'), { name: 'soulplus-next-owner', content: myId }));
+        if (!meta) {
+            (document.head || document.documentElement).appendChild(Object.assign(document.createElement('meta'), {
+                name: 'soulplus-next-owner',
+                content: myId
+            }));
+        }
         return { conflict: null };
-    } catch (ignore) { return { conflict: null }; }
+    } catch (ignore) {
+        return { conflict: null };
+    }
 }
-function findBugfixConflict(myId) {
+
+function findConflictingOwner(myId) {
     try {
         const claimed = document.documentElement.getAttribute('data-spn-owner') || '';
         if (claimed && claimed !== myId) return claimed;
@@ -144,7 +99,8 @@ function findBugfixConflict(myId) {
     } catch (ignore) {}
     return null;
 }
-function showBugfixConflictWarning(otherId) {
+
+function showConflictWarning(otherId) {
     if (document.querySelector('.rinsp-conflict-warning')) return;
     const docEl = document.documentElement;
     if (docEl && docEl.dataset.spnConflictShown) return;
@@ -158,7 +114,7 @@ function showBugfixConflictWarning(otherId) {
     bar.className = 'rinsp-conflict-warning';
     bar.setAttribute('role', 'alert');
     bar.style.cssText = 'position:fixed;z-index:2147483647;left:0;right:0;top:0;padding:6px 12px;background:#b00020;color:#fff;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4);';
-    bar.textContent = `检测到同时启用了「${names[otherId] || otherId}」：同一页面只允许启用一个脚本，请停用另一个后刷新。当前脚本已自动停止以避免冲突。`;
+    bar.textContent = `检测到同时启用了「${names[otherId] || otherId}」：同一页面只允许启用一个脚本，请到脚本管理器中停用另一个后刷新。当前脚本已自动停止以避免冲突。`;
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '知道了';
@@ -174,6 +130,11 @@ function showBugfixConflictWarning(otherId) {
             (document.body || document.documentElement).appendChild(bar);
         }, { once: true });
     }
+}
+
+function applyHeaderAdHiding(enabled) {
+    if (!document.body) return;
+    document.body.classList.toggle('rinsp-hide-header-ads', !!enabled);
 }
 const MY_NAME_DISPLAY = 'Me';
 
@@ -276,7 +237,8 @@ const DEFAULT_MAIN_CONFIG = {
     hasSeenAdminRole: false,
     adminNoScoreNotifByDefault: false,
     adminHideMarkUnscoreButton: false,
-    adminHideMarkBadFormatButton: false
+    adminHideMarkBadFormatButton: false,
+    hideHeaderAds: true
 };
 
 const MIN_OVER_HEIGHT_STICKY_MODE_TRIGGER = 75;
@@ -508,6 +470,15 @@ const customCss = `
     --rinsp-infscroll-loader-progress: #EEE;
     --rinsp-image-masking-filter: contrast(0%) brightness(200%) drop-shadow(0px 0px 1px #000);
     --rinsp-pin-icon: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAARJJREFUeNpi/P//PwMlgImQgn/ffrT/+/a3HacCkAsw8J/X7b96Zv3/ztWLwJ7L/v+886sdXS0WA761/+qaAtW45v+fi7/+///37///3x///6le/v/Xx/8ohmB64dtVnX8NP6EcLgYGARYGBkZGoGeB+N0zhn87X1cgK2fBMODjNyTOdYbfQV8Z/iqxAg3+wPBvP9Asu78EAlFS8QqjJ7IZjxj+bb0L1PwWyGFlYFQT7SAQC7KVrD1GHYzS6OJALzQ4MLAZMVcSjgUg/vf+YfuvyUv+f4ma9f9L0cb/v259bMemDqcBYAw05PqtO/+v33n+H5caJgYKwcAbwIJflp2BixNoBxMHTiWMNM+NhABAgAEAghbydDDaUO8AAAAASUVORK5CYII=);
+}
+/* Performance optimization: lazy render off-screen thread posts and list items */
+form > .t5.t2 {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 400px;
+}
+.tr3.t_one {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 42px;
 }
 #mainNav #user-login {
     white-space: nowrap;
@@ -3118,7 +3089,7 @@ a:not([name="tpc"]) + .rinsp-thread-filter-active-reply {
     z-index: 4;
 }
 .rinsp-quick-action-overlay:focus > label::after {
-    content: "魂+ Next Bugfix (版本" attr(version) ")";
+    content: "魂+ Next (版本" attr(version) ")";
     font-size: 13px;
     color: #BBB;
 }
@@ -3900,9 +3871,11 @@ input[name="step"][value="2"]:checked + .rinsp-record-showping-option {
 }
 
 /* ==== safe mode ==== */
-.rinsp-safe-mode #cate_thread #tab_1 img:not([data-rinsp-defer-src]):not(:hover),
-.rinsp-safe-mode .tpc_content img:not([data-rinsp-defer-src]):not([src^="images/post/smile/"]):not(:hover) {
-    filter: var(--rinsp-image-masking-filter);
+.rinsp-safe-mode #cate_thread #tab_1 img:not(:hover),
+.rinsp-safe-mode .tpc_content img:not([src^="images/post/smile/"]):not(:hover),
+.rinsp-safe-mode .rinsp-picwall-card img:not(:hover),
+.rinsp-safe-mode img[data-rinsp-defer-src]:not(:hover) {
+    filter: var(--rinsp-image-masking-filter) !important;
     transform: scale(0.99);
 }
 .rinsp-safe-mode .rinsp-pinuser-item-face img:not([data-rinsp-defer-src]):not(:hover),
@@ -4043,6 +4016,35 @@ textarea[name="banidinfo"] {
     outline: 2px solid #dbbc60;
     outline-offset;
 }
+/* ==== scoped header ad hiding: only known header promo slots; DOM is not removed and no network request is blocked ==== */
+body.rinsp-hide-header-ads #header a[onclick*=", 'ad'"],
+body.rinsp-hide-header-ads #header td.banner > a[href^="http"][target="_blank"]:not([onclick*="wa2"]) {
+    display: none !important;
+}
+body.rinsp-hide-header-ads #header #banner:empty {
+    display: none;
+}
+/* conflict warning bar (only visible when another copy / upstream 凛+ is also active) */
+.rinsp-conflict-warning {
+    position: fixed;
+    z-index: 2147483647;
+    left: 0;
+    right: 0;
+    top: 0;
+    padding: 6px 12px;
+    background: #b00020;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.rinsp-conflict-warning button {
+    margin-left: 12px;
+    padding: 2px 10px;
+    cursor: pointer;
+}
+
 `;
 
 const darkThemeCss = `
@@ -6084,6 +6086,12 @@ async function init() {
     const favorThreadsCacheAccess = initConfigAccess(myUserId, FAVOR_THREADS_CACHE_CONFIG_KEY, DEFAULT_FAVOR_THREADS_CACHE_CONFIG);
 
     let userConfig = await mainConfigAccess.read();
+    try {
+        const hideAds = userConfig.hideHeaderAds !== false;
+        document.body && applyHeaderAdHiding(hideAds);
+        try { if (typeof GM_setValue === 'function') GM_setValue('soulplus-hide-header-ads', hideAds ? '1' : '0'); } catch (ignore) {}
+        localStorage.setItem('soulplus-hide-header-ads', hideAds ? '1' : '0');
+    } catch (ignore) {}
     let autoWatchEnabled = DEV_MODE && !!userConfig.autoWatchOnReply;
     if (!userConfig.v15migrationApplied) {
         let migratedUserConfig = await mainConfigAccess.update(function(updatingUserConfig) {
@@ -7494,7 +7502,7 @@ async function init() {
         const mainPanel = document.querySelector('#u-contentmain');
         const configPanel = addElem(mainPanel, 'div', 'rinsp-config-panel');
         const configHeading = addElem(configPanel, 'h5', 'u-h5');
-        addElem(configHeading, 'span').textContent = `插件设置 (魂+ Next Bugfix v${VERSION_TEXT})`;
+        addElem(configHeading, 'span').textContent = `插件设置 (魂+ Next v${VERSION_TEXT})`;
         if (DEV_MODE) {
             const devToggler = addElem(configHeading, 'a', 'rinsp-dev-toggle r gray3');
             devToggler.textContent = '开发者模式';
@@ -7519,6 +7527,23 @@ async function init() {
         const introItem = addElem(configList, 'dt', 'rinsp-config-item-lv1 rinsp-config-item-checked');
         addElem(introItem, 'a', 'rinsp-intro-link', { href: INTRO_POST, target: '_blank' }).textContent = '🔗 捷径: 功能简介帖(茶館)';
         putCheckBoxItem('新功能更新后 自动打开简介帖', 'openIntroAfterUpdate', 2);
+        addElem(configList, 'dt', 'rinsp-config-item-sep rinsp-config-item-lv1').textContent = '页面范围受限广告屏蔽 (仅隐藏 #header 已知推广位)';
+        putCheckBoxItem('隐藏页面顶部已知推广位', {
+            get() {
+                return userConfig.hideHeaderAds !== false;
+            },
+            async update(enabled) {
+                userConfig = await mainConfigAccess.update(function(updatingUserConfig) {
+                    updatingUserConfig.hideHeaderAds = enabled;
+                    return updatingUserConfig;
+                });
+                applyHeaderAdHiding(enabled);
+                try {
+                    if (typeof GM_setValue === 'function') GM_setValue('soulplus-hide-header-ads', enabled ? '1' : '0');
+                } catch (ignore) {}
+                localStorage.setItem('soulplus-hide-header-ads', enabled ? '1' : '0');
+            }
+        }, 2);
 
         addElem(configList, 'dt', 'rinsp-config-item-sep rinsp-config-item-lv1').textContent = '绑域名设置 (只同域名内适用)';
         putCheckBoxItem('暗黑模式', {
@@ -11522,6 +11547,70 @@ async function init() {
         hideClosedThreadToggler.setCount(document.querySelectorAll('.rinsp-thread-filter-closed').length);
     }
     
+    function initKeyboardShortcutsAndDraft() {
+        document.addEventListener('keydown', function(ev) {
+            if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+            const target = ev.target;
+            const tag = (target && target.tagName) ? target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
+                return;
+            }
+            if (document.querySelector('.rinsp-picwall-overlay, .rinsp-dialog:not(.hidden), .rinsp-modal, #rinsp-picwall-modal')) {
+                return;
+            }
+            if (ev.key === 'j' || ev.key === 'J') {
+                const currentB = document.querySelector('.pages ul li b');
+                if (currentB && currentB.parentElement) {
+                    const nextLi = currentB.parentElement.nextElementSibling;
+                    const nextLink = nextLi ? nextLi.querySelector('a') : null;
+                    if (nextLink && nextLink.href) {
+                        nextLink.click();
+                    }
+                }
+            } else if (ev.key === 'k' || ev.key === 'K') {
+                const currentB = document.querySelector('.pages ul li b');
+                if (currentB && currentB.parentElement) {
+                    const prevLi = currentB.parentElement.previousElementSibling;
+                    const prevLink = prevLi ? prevLi.querySelector('a') : null;
+                    if (prevLink && prevLink.href && !prevLi.classList.contains('pagesone')) {
+                        prevLink.click();
+                    }
+                }
+            }
+        });
+
+        const replyTextarea = document.querySelector('textarea[name="atc_content"]');
+        if (replyTextarea) {
+            const pageMatch = document.location.href.match(/tid[-=](\d+)/);
+            const draftKey = pageMatch ? `rinsp-draft-tid-${pageMatch[1]}` : 'rinsp-draft-common';
+            const savedDraft = localStorage.getItem(draftKey);
+            if (savedDraft && !replyTextarea.value.trim()) {
+                replyTextarea.value = savedDraft;
+                const tip = document.createElement('div');
+                tip.className = 'rinsp-draft-tip gray';
+                tip.style.cssText = 'font-size: 12px; margin: 4px 0; color: #0ac679;';
+                tip.textContent = '💡 已自动恢复未提交的草稿';
+                replyTextarea.parentNode.insertBefore(tip, replyTextarea);
+                setTimeout(() => tip.remove(), 4000);
+            }
+            replyTextarea.addEventListener('input', function() {
+                if (replyTextarea.value.trim()) {
+                    localStorage.setItem(draftKey, replyTextarea.value);
+                } else {
+                    localStorage.removeItem(draftKey);
+                }
+            });
+            const replyForm = replyTextarea.closest('form');
+            if (replyForm) {
+                replyForm.addEventListener('submit', function() {
+                    localStorage.removeItem(draftKey);
+                });
+            }
+        }
+    }
+
+    initKeyboardShortcutsAndDraft();
+
 } // END: init()
 
 let forumUserBlacklistCache = {
@@ -11922,10 +12011,10 @@ async function tryOpenUpdateSummary() {
     if (VERSION_MAJOR > lastVersion) {
         await GM.setValue('last_version', String(VERSION_MAJOR));
         GM.notification({
-            title: `魂+ Next Bugfix 已更新 ver.${VERSION_MAJOR}`,
+            title: `魂+ Next 已更新 ver.${VERSION_MAJOR}`,
             text: "请参阅功能简介帖"
         });
-        if (confirm(`魂+ Next Bugfix 已更新 ${VERSION_MAJOR}，打开功能简介帖？(新页面)`)) {
+        if (confirm(`魂+ Next 已更新 ${VERSION_MAJOR}，打开功能简介帖？(新页面)`)) {
             GM.openInTab(INTRO_POST, false);
         }
     }
@@ -12110,6 +12199,12 @@ function applyReplyRefreshFree(tid, lastPost, myUserId, onReplied) {
             });
 
             document.FORM.atc_content.value = '';
+            try {
+                document.FORM.atc_content.dispatchEvent(new Event('input', { bubbles: true }));
+                const pm = document.location.href.match(/tid[-=](\d+)/);
+                if (pm) localStorage.removeItem(`rinsp-draft-tid-${pm[1]}`);
+                localStorage.removeItem('rinsp-draft-common');
+            } catch (ignore) {}
             document.FORM.querySelector('#attach').innerHTML = '';
             try {
                 if (unsafeWindow.newAtt) { // attachment might be disabled, check if handler exists first
@@ -12118,6 +12213,11 @@ function applyReplyRefreshFree(tid, lastPost, myUserId, onReplied) {
             } catch (ignore) {}
 
         } else {
+            try {
+                const pm = document.location.href.match(/tid[-=](\d+)/);
+                if (pm) localStorage.removeItem(`rinsp-draft-tid-${pm[1]}`);
+                localStorage.removeItem('rinsp-draft-common');
+            } catch (ignore) {}
             document.location.href = lastPageUrl;
         }
         
@@ -18340,6 +18440,14 @@ function initAdminFunctions(myUserId, userConfig, userPunishRecordStore) {
 function createLocalStorageProperty(name, defaultValue) {
     return {
         get() {
+            if (typeof GM_getValue === 'function') {
+                try {
+                    const gmVal = GM_getValue(name);
+                    if (gmVal != null) {
+                        return gmVal;
+                    }
+                } catch (ignore) {}
+            }
             let value = localStorage.getItem(name);
             if (value != null || defaultValue == null) {
                 return value;
@@ -18349,8 +18457,14 @@ function createLocalStorageProperty(name, defaultValue) {
         set(value) {
             if (value == null) {
                 localStorage.removeItem(name);
+                if (typeof GM_deleteValue === 'function') {
+                    try { GM_deleteValue(name); } catch (ignore) {}
+                }
             } else {
                 localStorage.setItem(name, value);
+                if (typeof GM_setValue === 'function') {
+                    try { GM_setValue(name, value); } catch (ignore) {}
+                }
             }
         }
     };
@@ -18870,10 +18984,12 @@ function initWhenPageRootLoaded() {
     if (!document.documentElement) {
         return;
     }
-    const claimResult = claimBugfixOwnership(MY_SCRIPT_ID);
+    // Conflict detection must run before the shared installed guard, otherwise a second
+    // script sees the first script's marker and silently returns without any warning.
+    const claimResult = claimScriptOwnership(MY_SCRIPT_ID);
     if (claimResult.conflict) {
         document.documentElement.dataset.rinspInstalled = '9';
-        try { showBugfixConflictWarning(claimResult.conflict); } catch (ignore) {}
+        try { showConflictWarning(claimResult.conflict); } catch (ignore) {}
         return;
     }
     if (document.documentElement.dataset.rinspInstalled * 1 > 0) {
@@ -18905,10 +19021,10 @@ function initWhenPageHeadLoaded() {
     if (!document.documentElement) {
         return;
     }
-    const conflict = findBugfixConflict(MY_SCRIPT_ID);
+    const conflict = findConflictingOwner(MY_SCRIPT_ID);
     if (conflict) {
         document.documentElement.dataset.rinspInstalled = '9';
-        showBugfixConflictWarning(conflict);
+        showConflictWarning(conflict);
         return;
     }
     if (document.documentElement.dataset.rinspInstalled * 1 > 1) {
@@ -18932,6 +19048,11 @@ function initWhenPageDomLoaded() {
     document.documentElement.dataset.rinspInstalled = '3';
 
     document.documentElement.removeAttribute('style');
+    // scoped ad hiding + conflict warning (reads config via GM/localStorage helper defined below)
+    try {
+        const hideAdsPref = (typeof GM_getValue === 'function' ? GM_getValue('soulplus-hide-header-ads') : localStorage.getItem('soulplus-hide-header-ads'));
+        applyHeaderAdHiding(hideAdsPref == null ? true : hideAdsPref === true || hideAdsPref === '1');
+    } catch (ignore) {}
 
     if (findErrorMessage(document) === '论坛设置:刷新不要快于 1 秒') {
         document.documentElement.dataset.rinspInstalled = '9'; // skip all subsequent initialization

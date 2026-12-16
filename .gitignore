@@ -42,3 +42,6 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Node build workspace
+node_modules/
