@@ -30,7 +30,10 @@ jobs:
           test -f soul-plus-next.user.js
           test -f soul-plus-next.bugfix.user.js
           test -f soul-plus-next.original.user.js
-          echo "Userscript files exist and are ready for distribution."
+          node --check soul-plus-next.user.js
+          node --check soul-plus-next.bugfix.user.js
+          node --check soul-plus-next.original.user.js
+          echo "Userscripts passed syntax validation and are ready for distribution."
 
       - name: Create Release on Tag
         if: startsWith(github.ref, 'refs/tags/v')

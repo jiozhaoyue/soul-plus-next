@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         南加北加论坛强化脚本(凛+)
-// @version      100
+// @version      102
 // @description  加强东南北+功能: 太多了请看功能简介
 // @author       遠坂凛
 // @namespace    tousakarin
@@ -54,9 +54,9 @@
 /* jshint -W107, -W098, -W069 */
 /* globals unsafeWindow, window, document, navigator, atob, btoa, location, localStorage, fetch, console, alert, confirm, prompt, setInterval, setTimeout, clearTimeout, FileReader, FormData, Blob, URL, URLSearchParams, TextEncoder, CompressionStream, DecompressionStream, Response, MutationObserver, DOMParser, GM, GM_getValue, GM_setValue, GM_deleteValue, GM_listValues, GM_notification, GM_openInTab, GM_registerMenuCommand */
 
-const VERSION_MAJOR = 100;
-const VERSION_FULL = 10000;
-const VERSION_TEXT = '100.0';
+const VERSION_MAJOR = 101;
+const VERSION_FULL = 10200;
+const VERSION_TEXT = '102.0';
 
 function initGM() {
     let gmExists = false;
@@ -124,6 +124,7 @@ const DEFAULT_MAIN_CONFIG = {
     subCategoryInheritImageWallMode: true,
     dontFilterRequestReplyByUser: true,
     showInputLimit: true,
+    disableInputAutocomplete: true,
     hideDefaultUserpic: false,
     hideOtherUserpic: false,
     selfBypassHideUserpic: true,
@@ -5011,6 +5012,10 @@ function findMyUserId() {
     return null;
 }
 
+function findMyUserName() {
+    return document.querySelector('#user-login > a[href="u.php"]')?.textContent.trim() || null;
+}
+
 function hasMentionedMe(title, myUserId, userConfig) {
     if (title.indexOf('@' + userConfig.myUserHashId) !== -1) // e.g. @a89f389e
         return true;
@@ -5092,9 +5097,11 @@ function computeBaseScoreText(resourceSizeMB) {
 
 const PAGE_TITLE_RULES = {
     u_php(queryParams, keyword, myUserId, userConfig, adminRole) {
-        const myself = queryParams.uid == null || queryParams.uid * 1 === myUserId;
+        const myself = queryParams.uid == null ? queryParams.username == null || queryParams.username === findMyUserName() :queryParams.uid * 1 === myUserId;
         let suffix = '';
-        if (!myself && queryParams.uid) {
+        if (!myself && queryParams.uid == null) {
+            suffix += '| ' + queryParams.username;
+        } else if (!myself) {
             const userId = queryParams.uid * 1;
             const knownUser = userConfig.customUserHashIdMappings['#' + userId];
             if (knownUser) {
@@ -5104,7 +5111,7 @@ const PAGE_TITLE_RULES = {
             }
         }
         if (queryParams.action == null) {
-            return queryParams.uid == null || myself ? '我的个人首页' : '个人首页' + suffix;
+            return myself ? '我的个人首页' : '个人首页' + suffix;
         } else if (queryParams.action === 'feed') {
             return myself ? '我的好友近况' : '好友近况' + suffix;
         } else if (queryParams.action === 'show') {
@@ -6068,6 +6075,9 @@ async function init() {
     }
     if (userConfig.hideMobileVerSwitch) {
         document.body.classList.add('rinsp-hide-mobileswitch');
+    }
+    if (userConfig.disableInputAutocomplete) {
+        disableInputAutocomplete();
     }
 
     let showResourceSpots = null;
@@ -7601,6 +7611,7 @@ async function init() {
         putCheckBoxItem('显示网盘筛选栏', 'showShareTypeFilter');
         putCheckBoxItem('关注列表为空时不在主菜单上显示', 'hideWatchButtonIfEmpty');
         putCheckBoxItem('显示私信长度限制', 'showInputLimit');
+        putCheckBoxItem('标题及内容输入框不显示浏览器输入记录', 'disableInputAutocomplete');
         putCheckBoxItem('子分区承继当前图墙模式', 'subCategoryInheritImageWallMode');
         putCheckBoxItem('默认折叠版块公告', 'siteNoticeSectionDefaultFolded');
         putCheckBoxItem('显示默认图墙模式按钮', 'showDefaultingPicWallOption');
@@ -10059,6 +10070,18 @@ async function init() {
         }
     }
 
+    function disableInputAutocomplete() {
+        const selector = 'input[name="atc_title"], input[name="msg_title"], textarea[name="atc_content"]';
+        const apply = field => field.setAttribute('autocomplete', 'off');
+        document.querySelectorAll(selector).forEach(apply);
+        // fields added later (quick reply, infinite scroll) are caught before the picker opens
+        document.addEventListener('focusin', evt => {
+            if (evt.target instanceof Element && evt.target.matches(selector)) {
+                apply(evt.target);
+            }
+        }, true);
+    }
+
     function addLengthLimit(input, byteLimit, charLimit, warnOnly, skipRe) {
         const hint = newElem('span', 'rinsp-input-max-hint');
         input.after(hint);
@@ -10201,6 +10224,12 @@ async function init() {
         if (searchForm == null) {
             return;
         }
+        // native onsubmit disables Submit, and the browser restores that dead state on back navigation
+        searchForm.removeAttribute('onsubmit');
+        const enableSubmit = () => searchForm.querySelectorAll('[name="submit"]').forEach(elem => elem.disabled = false);
+        enableSubmit();
+        // a submit made before this script ran is restored from bfcache still disabled
+        window.addEventListener('pageshow', evt => evt.persisted && enableSubmit());
 
         const searchPref = await searchConfigAccess.read();
         const keywordInput = searchForm.querySelector('input[name="keyword"]');
@@ -12524,6 +12553,12 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
             if (textLower.indexOf('/drive.google.com/') != -1) {
                 return '📂:分享 (谷歌)';
             }
+            if (textLower.indexOf('pan.xunlei.com/') != -1) {
+                return '📂:分享 (迅雷)';
+            }
+            if (textLower.indexOf('/drive.uc.cn/s/') != -1) {
+                return '📂:分享 (UC)';
+            }
             if (textLower.indexOf('/1drv.ms/f/s!') != -1 ||
                 textLower.match(/:\/\/[a-zA-Z-]+\.sharepoint\.com\/:/) ||
                 textLower.indexOf('-my.sharepoint.com/:') != -1) {
@@ -12533,13 +12568,13 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
                 textLower.indexOf('/share.weiyun.com/') != -1 ||
                 textLower.indexOf('.aliyundrive.com') != -1 ||
                 textLower.indexOf('.123pan.com/') != -1 ||
-                textLower.indexOf('pan.xunlei.com/') != -1 ||
                 textLower.indexOf('cowtransfer.com/s/') != -1 ||
                 textLower.indexOf('/files.catbox.moe/') != -1 ||
                 textLower.indexOf('/litter.catbox.moe/') != -1 ||
                 textLower.indexOf('/pixeldrain.com/l/') != -1 ||
                 textLower.indexOf('/pixeldrain.com/u/') != -1 ||
                 textLower.indexOf('/transfer.it/t/') != -1 ||
+                textLower.indexOf('/filester.me/f/') != -1 ||
                 textLower.indexOf('/gofile.io/d/') != -1 ||
                 textLower.indexOf('/uploadhaven.com/download/') != -1 ||
                 textLower.indexOf('/racaty.com/') != -1 ||
@@ -12565,8 +12600,11 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
                 return '🧲:迅雷';
             }
             if (textLower.indexOf('/jmj.cc/s/') != -1 ||
+                textLower.match(/\/cm\d\.hk\/s\//) ||
                 textLower.indexOf('.feimaoyun.com/') != -1 ||
                 textLower.indexOf('/rosefile.net/') != -1 ||
+                textLower.indexOf('.116pan.xyz/') != -1 ||
+                textLower.indexOf('www.anyfile.') != -1 ||
                 textLower.indexOf('.xun-niu.com/file-') != -1 ||
                 textLower.indexOf('.xunniu-pan.com/file-') != -1) {
                 return '💲:网赚盘';
@@ -12796,7 +12834,7 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
     };
 }
 
-const TITLE_SPLIT_PATTERN = /[\u3000-\u303F（）/:,\s\[\]\{\}\(\)\\\/<>\u00A0➕\+]+|(?<![妙秒喵])[轉传]|原档|原檔|分享|下载|下載|长期|長期|直[链连連]接?|(?<![妙秒喵])[链连連]接?|[网網云雲][盘盤]|[盘盤云雲]|有效期?|(?<![0-9a-z])\d+(?:\.\d{1,2})?(?:[GMKT](?:i?B)?)|(?<![0-9a-z])\d{1,3}(?:[日天]|个?月)/i;
+const TITLE_SPLIT_PATTERN = /[\u3000-\u303F（）/:,\s\[\]\{\}\(\)\\\/<>\u00A0➕\+]+|(?<![妙秒喵])[轉传]|原档|原檔|分享|下载|下載|长期|長期|直[链连連]接?|(?<![妙秒喵])[链连連]接?|[网網云雲][盘盤]|[盘盤云雲]|有效期?|(?<![0-9a-z])\d+(?:\.\d{1,2})?\s*(?:[GMKT](?:i?B)?|[PV])(?![a-z])|(?<![0-9a-z])\d{1,3}(?:[日天]|个?月)/i;
 const SHARE_TYPES = [
     {
         name: '度盘',
@@ -12813,6 +12851,10 @@ const SHARE_TYPES = [
     {
         name: 'MEGA',
         pattern: /(?:mega|mg)[盘盤云雲]|^(?:mega|mg)$/i,
+    },
+    {
+        name: 'Transfer',
+        pattern: /Transfer(\.it)?/i,
     },
     {
         name: '樱盒',
@@ -12860,15 +12902,23 @@ const SHARE_TYPES = [
     },
     {
         name: 'pixeldrain',
-        pattern: /(?:pixeldrain)|^(?:pd)$/i,
+        pattern: /(?:pixeldrain|pixel)|^(?:pd)$/i,
     },
     {
         name: 'gofile',
-        pattern: /(?:gofile)/i,
+        pattern: /(?:gofile|GF)/i,
     },
     {
         name: '115',
         pattern: /^(?:ed2k|115ed2k|115)$/i,
+    },
+    {
+        name: '116',
+        pattern: /^116$/,
+    },
+    {
+        name: 'UC',
+        pattern: /^UC$/i,
     },
     {
         name: 'RF',
@@ -12876,11 +12926,15 @@ const SHARE_TYPES = [
     },
     {
         name: '飛猫',
-        pattern: /^(?:飛[猫喵]|FM)$/i,
+        pattern: /^(?:飛[猫喵]|FMBD|FM|MF)$/i,
     },
     {
         name: '迅牛',
         pattern: /^(?:迅牛|XN)$/i,
+    },
+    {
+        name: '迅雷',
+        pattern: /^迅雷$/i,
     },
     {
         name: '不明',
@@ -18439,7 +18493,7 @@ function addGlobalStyle(parent, css) {
 }
 
 function parseSpAmount(text) {
-    const match = text.match(/([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?) *的? *(sp|SP)/) ||
+    const match = text.match(/([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?) *的? *(sp|SP|Sp)/) ||
                   text.match(/(?:另结|另付|追加|加赏)[：: ]*([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?)/);
     if (match) {
         const amt = parseNumeralText(match[1]);

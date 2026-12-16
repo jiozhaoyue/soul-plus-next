@@ -4,17 +4,17 @@
 > Author: jiozhaoyue
 
 ## 1. Upstream Audit & Verification
-- Checked upstream GreasyFork/SleazyFork script 454120 (author: tousakarin / 遠坂凛). Verified that upstream version remains at v100.
+- Checked upstream GreasyFork/SleazyFork script 454120 (author: tousakarin / 遠坂凛). Upstream is still actively maintained (latest observed v102); baseline was refreshed accordingly.
 - Checked upstream origin Chrome extension repository `FetchTheMoon/soul-plus-plus-chrome-extension`. Extension remains dormant.
-- Local `southplus-enhancer.original.user.js` matches upstream v100 baseline.
+- Local `soul-plus-next.original.user.js` mirrors the latest upstream baseline.
 
 ## 2. Project & File Naming: SoulPlus-Next (魂+ Next)
 - Directly referenced upstream heritage: `FetchTheMoon/soul-plus-plus-chrome-extension` (Soul++).
 - Adopted distinct new project identity: `SoulPlus-Next` (`soul-plus-next`, 魂+ Next).
 - Refactored user-facing scripts:
-  - `soul-plus-next.user.js` (Enhanced v101)
-  - `soul-plus-next.bugfix.user.js` (Minimal bugfix v100.1)
-  - `soul-plus-next.original.user.js` (Original upstream v100 baseline)
+  - `soul-plus-next.user.js` (Enhanced)
+  - `soul-plus-next.bugfix.user.js` (Minimal bugfix, tracks upstream)
+  - `soul-plus-next.original.user.js` (Upstream baseline mirror)
 - Updated `@name`, `@namespace`, `@updateURL`, `@downloadURL`, and `@homepageURL` to point to `jiozhaoyue/soul-plus-next`.
 
 ## 3. Bug Fixes & Enhancements (v101)

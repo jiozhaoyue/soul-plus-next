@@ -1,14 +1,14 @@
 // ==UserScript==
+// @license      MIT
 // @name         魂+ Next Bugfix (SoulPlus-Next 纯净修复版)
 // @name:zh-CN   魂+ Next Bugfix (SoulPlus-Next 纯净修复版)
 // @name:en      SoulPlus-Next Bugfix (Pure Bugfix Edition)
-// @version      100.1
-// @description  魂+ Next 纯净 Bug 修复版：针对原版进行最小改动，修复 Illegal invocation 报错、Dark Reader 反色冲突与购买异常
-// @description:zh-CN 魂+ Next 纯净 Bug 修复版：针对原版进行最小改动，修复 Illegal invocation 报错、Dark Reader 反色冲突与购买异常
-// @description:en Pure minimal bugfix edition for SoulPlus-Next / soul-plus-plus: fixes illegal invocation fetch errors, dark reader styling, and purchase exceptions.
+// @version      102.1
+// @description  魂+ Next 纯净 Bug 修复版：跟随凛版最新代码，仅以最小侵入修复 fetch 上下文异常、暗黑样式与购买异常
+// @description:zh-CN 魂+ Next 纯净 Bug 修复版：跟随凛版最新代码，仅以最小侵入修复 fetch 上下文异常、暗黑样式与购买异常
+// @description:en Pure minimal bugfix edition for SoulPlus-Next / soul-plus-plus: follows latest upstream and fixes fetch context errors, dark reader styling, and purchase exceptions.
 // @author       jiozhaoyue (based on soul-plus-plus & 遠坂凛)
 // @namespace    https://github.com/jiozhaoyue/soul-plus-next
-// @license      MIT
 // @icon         data:image/gif;base64,R0lGODlhEAAQAKIAAKIbG8dXV/339+atrfHMzOGXl9d3d7QxMSH5BAAAAAAALAAAAAAQABAAAANSKBPX0Ma8MBR7GBA5y81AdIihgxWW+I0PsURVAQoXNQwtB0EolYOTza0HPI0EtCKug5RlAsjZwtQSPJGEqIljGGa3IN+EJT55XDnUdHwgOCiCBAA7
 // @grant        unsafeWindow
 // @grant        GM.getValue
@@ -60,9 +60,9 @@
 /* jshint -W107, -W098, -W069 */
 /* globals unsafeWindow, window, document, navigator, atob, btoa, location, localStorage, fetch, console, alert, confirm, prompt, setInterval, setTimeout, clearTimeout, FileReader, FormData, Blob, URL, URLSearchParams, TextEncoder, CompressionStream, DecompressionStream, Response, MutationObserver, DOMParser, GM, GM_getValue, GM_setValue, GM_deleteValue, GM_listValues, GM_notification, GM_openInTab, GM_registerMenuCommand */
 
-const VERSION_MAJOR = 100;
-const VERSION_FULL = 10000;
-const VERSION_TEXT = '100.0';
+const VERSION_MAJOR = 102;
+const VERSION_FULL = 10201;
+const VERSION_TEXT = '102.1';
 
 function initGM() {
     let gmExists = false;
@@ -109,6 +109,61 @@ const INTRO_POST = document.location.origin + '/read.php?tid-2086932.html';
 GM.registerMenuCommand('打开功能简介帖 (茶館)', () => GM.openInTab(INTRO_POST, false));
 GM.registerMenuCommand('打开设置 (个人首页)', () => GM.openInTab(document.location.origin + '/u.php', false));
 
+/* ===== SoulPlus-Next Bugfix: cross-script conflict detection ===== */
+// Userscript sandboxes do not share `window`, so ownership is recorded on the shared DOM.
+const MY_SCRIPT_ID = 'soulplus-next-bugfix';
+function claimBugfixOwnership(myId) {
+    try {
+        const claimed = document.documentElement.getAttribute('data-spn-owner') || '';
+        if (claimed && claimed !== myId) {
+            return { conflict: claimed };
+        }
+        if (!claimed) {
+            if (document.documentElement.dataset.rinspInstalled) {
+                return { conflict: 'rin-plus-upstream' };
+            }
+            document.documentElement.setAttribute('data-spn-owner', myId);
+        }
+        document.documentElement.setAttribute('data-rinsp-script-owners', myId);
+        const meta = document.querySelector('meta[name="soulplus-next-owner"]');
+        if (!meta) (document.head || document.documentElement).appendChild(Object.assign(document.createElement('meta'), { name: 'soulplus-next-owner', content: myId }));
+        return { conflict: null };
+    } catch (ignore) { return { conflict: null }; }
+}
+function findBugfixConflict(myId) {
+    try {
+        const claimed = document.documentElement.getAttribute('data-spn-owner') || '';
+        if (claimed && claimed !== myId) return claimed;
+        const styles = document.querySelectorAll('style');
+        for (const st of styles) {
+            const t = st.textContent || '';
+            if (t.includes('content: "凛+ (版本') || t.includes('content: "南加北加论坛强化脚本')) {
+                return 'rin-plus-upstream';
+            }
+        }
+    } catch (ignore) {}
+    return null;
+}
+function showBugfixConflictWarning(otherId) {
+    if (document.querySelector('.rinsp-conflict-warning')) return;
+    const names = {
+        'soulplus-next-main': 'SoulPlus-Next 增强版',
+        'soulplus-next-bugfix': 'SoulPlus-Next Bugfix 纯净修复版',
+        'rin-plus-upstream': '凛+ (南加北加论坛强化脚本)'
+    };
+    const bar = document.createElement('div');
+    bar.className = 'rinsp-conflict-warning';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;z-index:2147483647;left:0;right:0;top:0;padding:6px 12px;background:#b00020;color:#fff;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4);';
+    bar.textContent = `检测到同时启用了「${names[otherId] || otherId}」：同一页面只允许启用一个脚本，请停用另一个后刷新。当前脚本已自动停止以避免冲突。`;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '知道了';
+    close.style.cssText = 'margin-left:12px;padding:2px 10px;cursor:pointer;';
+    close.addEventListener('click', () => bar.remove());
+    bar.appendChild(close);
+    (document.body || document.documentElement).appendChild(bar);
+}
 const MY_NAME_DISPLAY = 'Me';
 
 const MAIN_CONFIG_KEY = 'my_config';
@@ -130,6 +185,7 @@ const DEFAULT_MAIN_CONFIG = {
     subCategoryInheritImageWallMode: true,
     dontFilterRequestReplyByUser: true,
     showInputLimit: true,
+    disableInputAutocomplete: true,
     hideDefaultUserpic: false,
     hideOtherUserpic: false,
     selfBypassHideUserpic: true,
@@ -3051,7 +3107,7 @@ a:not([name="tpc"]) + .rinsp-thread-filter-active-reply {
     z-index: 4;
 }
 .rinsp-quick-action-overlay:focus > label::after {
-    content: "凛+ (版本" attr(version) ")";
+    content: "魂+ Next Bugfix (版本" attr(version) ")";
     font-size: 13px;
     color: #BBB;
 }
@@ -5018,6 +5074,10 @@ function findMyUserId() {
     return null;
 }
 
+function findMyUserName() {
+    return document.querySelector('#user-login > a[href="u.php"]')?.textContent.trim() || null;
+}
+
 function hasMentionedMe(title, myUserId, userConfig) {
     if (title.indexOf('@' + userConfig.myUserHashId) !== -1) // e.g. @a89f389e
         return true;
@@ -5099,9 +5159,11 @@ function computeBaseScoreText(resourceSizeMB) {
 
 const PAGE_TITLE_RULES = {
     u_php(queryParams, keyword, myUserId, userConfig, adminRole) {
-        const myself = queryParams.uid == null || queryParams.uid * 1 === myUserId;
+        const myself = queryParams.uid == null ? queryParams.username == null || queryParams.username === findMyUserName() :queryParams.uid * 1 === myUserId;
         let suffix = '';
-        if (!myself && queryParams.uid) {
+        if (!myself && queryParams.uid == null) {
+            suffix += '| ' + queryParams.username;
+        } else if (!myself) {
             const userId = queryParams.uid * 1;
             const knownUser = userConfig.customUserHashIdMappings['#' + userId];
             if (knownUser) {
@@ -5111,7 +5173,7 @@ const PAGE_TITLE_RULES = {
             }
         }
         if (queryParams.action == null) {
-            return queryParams.uid == null || myself ? '我的个人首页' : '个人首页' + suffix;
+            return myself ? '我的个人首页' : '个人首页' + suffix;
         } else if (queryParams.action === 'feed') {
             return myself ? '我的好友近况' : '好友近况' + suffix;
         } else if (queryParams.action === 'show') {
@@ -6075,6 +6137,9 @@ async function init() {
     }
     if (userConfig.hideMobileVerSwitch) {
         document.body.classList.add('rinsp-hide-mobileswitch');
+    }
+    if (userConfig.disableInputAutocomplete) {
+        disableInputAutocomplete();
     }
 
     let showResourceSpots = null;
@@ -7418,7 +7483,7 @@ async function init() {
         const mainPanel = document.querySelector('#u-contentmain');
         const configPanel = addElem(mainPanel, 'div', 'rinsp-config-panel');
         const configHeading = addElem(configPanel, 'h5', 'u-h5');
-        addElem(configHeading, 'span').textContent = `插件设置 (凛+ v${VERSION_TEXT})`;
+        addElem(configHeading, 'span').textContent = `插件设置 (魂+ Next Bugfix v${VERSION_TEXT})`;
         if (DEV_MODE) {
             const devToggler = addElem(configHeading, 'a', 'rinsp-dev-toggle r gray3');
             devToggler.textContent = '开发者模式';
@@ -7608,6 +7673,7 @@ async function init() {
         putCheckBoxItem('显示网盘筛选栏', 'showShareTypeFilter');
         putCheckBoxItem('关注列表为空时不在主菜单上显示', 'hideWatchButtonIfEmpty');
         putCheckBoxItem('显示私信长度限制', 'showInputLimit');
+        putCheckBoxItem('标题及内容输入框不显示浏览器输入记录', 'disableInputAutocomplete');
         putCheckBoxItem('子分区承继当前图墙模式', 'subCategoryInheritImageWallMode');
         putCheckBoxItem('默认折叠版块公告', 'siteNoticeSectionDefaultFolded');
         putCheckBoxItem('显示默认图墙模式按钮', 'showDefaultingPicWallOption');
@@ -10066,6 +10132,18 @@ async function init() {
         }
     }
 
+    function disableInputAutocomplete() {
+        const selector = 'input[name="atc_title"], input[name="msg_title"], textarea[name="atc_content"]';
+        const apply = field => field.setAttribute('autocomplete', 'off');
+        document.querySelectorAll(selector).forEach(apply);
+        // fields added later (quick reply, infinite scroll) are caught before the picker opens
+        document.addEventListener('focusin', evt => {
+            if (evt.target instanceof Element && evt.target.matches(selector)) {
+                apply(evt.target);
+            }
+        }, true);
+    }
+
     function addLengthLimit(input, byteLimit, charLimit, warnOnly, skipRe) {
         const hint = newElem('span', 'rinsp-input-max-hint');
         input.after(hint);
@@ -10208,6 +10286,12 @@ async function init() {
         if (searchForm == null) {
             return;
         }
+        // native onsubmit disables Submit, and the browser restores that dead state on back navigation
+        searchForm.removeAttribute('onsubmit');
+        const enableSubmit = () => searchForm.querySelectorAll('[name="submit"]').forEach(elem => elem.disabled = false);
+        enableSubmit();
+        // a submit made before this script ran is restored from bfcache still disabled
+        window.addEventListener('pageshow', evt => evt.persisted && enableSubmit());
 
         const searchPref = await searchConfigAccess.read();
         const keywordInput = searchForm.querySelector('input[name="keyword"]');
@@ -11827,10 +11911,10 @@ async function tryOpenUpdateSummary() {
     if (VERSION_MAJOR > lastVersion) {
         await GM.setValue('last_version', String(VERSION_MAJOR));
         GM.notification({
-            title: `南家功能强化(凛+) 已更新 ver.${VERSION_MAJOR}`,
+            title: `魂+ Next Bugfix 已更新 ver.${VERSION_MAJOR}`,
             text: "请参阅功能简介帖"
         });
-        if (confirm(`凛+ 已更新 ${VERSION_MAJOR}，打开功能简介帖？(新页面)`)) {
+        if (confirm(`魂+ Next Bugfix 已更新 ${VERSION_MAJOR}，打开功能简介帖？(新页面)`)) {
             GM.openInTab(INTRO_POST, false);
         }
     }
@@ -12538,6 +12622,12 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
             if (textLower.indexOf('/drive.google.com/') != -1) {
                 return '📂:分享 (谷歌)';
             }
+            if (textLower.indexOf('pan.xunlei.com/') != -1) {
+                return '📂:分享 (迅雷)';
+            }
+            if (textLower.indexOf('/drive.uc.cn/s/') != -1) {
+                return '📂:分享 (UC)';
+            }
             if (textLower.indexOf('/1drv.ms/f/s!') != -1 ||
                 textLower.match(/:\/\/[a-zA-Z-]+\.sharepoint\.com\/:/) ||
                 textLower.indexOf('-my.sharepoint.com/:') != -1) {
@@ -12547,13 +12637,13 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
                 textLower.indexOf('/share.weiyun.com/') != -1 ||
                 textLower.indexOf('.aliyundrive.com') != -1 ||
                 textLower.indexOf('.123pan.com/') != -1 ||
-                textLower.indexOf('pan.xunlei.com/') != -1 ||
                 textLower.indexOf('cowtransfer.com/s/') != -1 ||
                 textLower.indexOf('/files.catbox.moe/') != -1 ||
                 textLower.indexOf('/litter.catbox.moe/') != -1 ||
                 textLower.indexOf('/pixeldrain.com/l/') != -1 ||
                 textLower.indexOf('/pixeldrain.com/u/') != -1 ||
                 textLower.indexOf('/transfer.it/t/') != -1 ||
+                textLower.indexOf('/filester.me/f/') != -1 ||
                 textLower.indexOf('/gofile.io/d/') != -1 ||
                 textLower.indexOf('/uploadhaven.com/download/') != -1 ||
                 textLower.indexOf('/racaty.com/') != -1 ||
@@ -12579,8 +12669,11 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
                 return '🧲:迅雷';
             }
             if (textLower.indexOf('/jmj.cc/s/') != -1 ||
+                textLower.match(/\/cm\d\.hk\/s\//) ||
                 textLower.indexOf('.feimaoyun.com/') != -1 ||
                 textLower.indexOf('/rosefile.net/') != -1 ||
+                textLower.indexOf('.116pan.xyz/') != -1 ||
+                textLower.indexOf('www.anyfile.') != -1 ||
                 textLower.indexOf('.xun-niu.com/file-') != -1 ||
                 textLower.indexOf('.xunniu-pan.com/file-') != -1) {
                 return '💲:网赚盘';
@@ -12810,7 +12903,7 @@ async function addUserPinArea(pinnedUsersConfigAccess, hideInactivePinnedUsers, 
     };
 }
 
-const TITLE_SPLIT_PATTERN = /[\u3000-\u303F（）/:,\s\[\]\{\}\(\)\\\/<>\u00A0➕\+]+|(?<![妙秒喵])[轉传]|原档|原檔|分享|下载|下載|长期|長期|直[链连連]接?|(?<![妙秒喵])[链连連]接?|[网網云雲][盘盤]|[盘盤云雲]|有效期?|(?<![0-9a-z])\d+(?:\.\d{1,2})?(?:[GMKT](?:i?B)?)|(?<![0-9a-z])\d{1,3}(?:[日天]|个?月)/i;
+const TITLE_SPLIT_PATTERN = /[\u3000-\u303F（）/:,\s\[\]\{\}\(\)\\\/<>\u00A0➕\+]+|(?<![妙秒喵])[轉传]|原档|原檔|分享|下载|下載|长期|長期|直[链连連]接?|(?<![妙秒喵])[链连連]接?|[网網云雲][盘盤]|[盘盤云雲]|有效期?|(?<![0-9a-z])\d+(?:\.\d{1,2})?\s*(?:[GMKT](?:i?B)?|[PV])(?![a-z])|(?<![0-9a-z])\d{1,3}(?:[日天]|个?月)/i;
 const SHARE_TYPES = [
     {
         name: '度盘',
@@ -12827,6 +12920,10 @@ const SHARE_TYPES = [
     {
         name: 'MEGA',
         pattern: /(?:mega|mg)[盘盤云雲]|^(?:mega|mg)$/i,
+    },
+    {
+        name: 'Transfer',
+        pattern: /Transfer(\.it)?/i,
     },
     {
         name: '樱盒',
@@ -12874,15 +12971,23 @@ const SHARE_TYPES = [
     },
     {
         name: 'pixeldrain',
-        pattern: /(?:pixeldrain)|^(?:pd)$/i,
+        pattern: /(?:pixeldrain|pixel)|^(?:pd)$/i,
     },
     {
         name: 'gofile',
-        pattern: /(?:gofile)/i,
+        pattern: /(?:gofile|GF)/i,
     },
     {
         name: '115',
         pattern: /^(?:ed2k|115ed2k|115)$/i,
+    },
+    {
+        name: '116',
+        pattern: /^116$/,
+    },
+    {
+        name: 'UC',
+        pattern: /^UC$/i,
     },
     {
         name: 'RF',
@@ -12890,11 +12995,15 @@ const SHARE_TYPES = [
     },
     {
         name: '飛猫',
-        pattern: /^(?:飛[猫喵]|FM)$/i,
+        pattern: /^(?:飛[猫喵]|FMBD|FM|MF)$/i,
     },
     {
         name: '迅牛',
         pattern: /^(?:迅牛|XN)$/i,
+    },
+    {
+        name: '迅雷',
+        pattern: /^迅雷$/i,
     },
     {
         name: '不明',
@@ -18459,7 +18568,7 @@ function addGlobalStyle(parent, css) {
 }
 
 function parseSpAmount(text) {
-    const match = text.match(/([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?) *的? *(sp|SP)/) ||
+    const match = text.match(/([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?) *的? *(sp|SP|Sp)/) ||
                   text.match(/(?:另结|另付|追加|加赏)[：: ]*([0-9零〇一二两三四五六七八九十][0-9零〇一二两三四五六七八九十百千万wW]*(?: ?[kKwW十百千万])?)/);
     if (match) {
         const amt = parseNumeralText(match[1]);
@@ -18747,7 +18856,16 @@ function resumeImageLoading(doc) {
 }
 
 function initWhenPageRootLoaded() {
-    if (!document.documentElement || document.documentElement.dataset.rinspInstalled * 1 > 0) {
+    if (!document.documentElement) {
+        return;
+    }
+    const claimResult = claimBugfixOwnership(MY_SCRIPT_ID);
+    if (claimResult.conflict) {
+        document.documentElement.dataset.rinspInstalled = '9';
+        try { showBugfixConflictWarning(claimResult.conflict); } catch (ignore) {}
+        return;
+    }
+    if (document.documentElement.dataset.rinspInstalled * 1 > 0) {
         return;
     }
     document.documentElement.dataset.rinspInstalled = '1';
@@ -18773,7 +18891,16 @@ function initWhenPageRootLoaded() {
     }
 }
 function initWhenPageHeadLoaded() {
-    if (!document.documentElement || document.documentElement.dataset.rinspInstalled * 1 > 1) {
+    if (!document.documentElement) {
+        return;
+    }
+    const conflict = findBugfixConflict(MY_SCRIPT_ID);
+    if (conflict) {
+        document.documentElement.dataset.rinspInstalled = '9';
+        showBugfixConflictWarning(conflict);
+        return;
+    }
+    if (document.documentElement.dataset.rinspInstalled * 1 > 1) {
         return;
     }
     document.documentElement.dataset.rinspInstalled = '2';
@@ -18794,6 +18921,7 @@ function initWhenPageDomLoaded() {
     document.documentElement.dataset.rinspInstalled = '3';
 
     document.documentElement.removeAttribute('style');
+
     if (findErrorMessage(document) === '论坛设置:刷新不要快于 1 秒') {
         document.documentElement.dataset.rinspInstalled = '9'; // skip all subsequent initialization
         setTimeout(() => document.location.reload(), 1000);

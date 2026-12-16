@@ -1,118 +1,140 @@
 # SoulPlus-Next (魂+ Next)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-v101-brightgreen.svg)](soul-plus-next.user.js)
-[![Userscript](https://img.shields.io/badge/Userscript-Tampermonkey%20%7C%20ScriptCat%20%7C%20Violentmonkey-orange.svg)](soul-plus-next.user.js)
-[![Auto Update](https://img.shields.io/badge/Auto--Update-GitHub%20Raw%20%26%20Actions-blueviolet.svg)](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js)
+面向南加 / 魂加 / 北加 / 白加 / 东加等 Plus 系列论坛（South-Plus、Soul-Plus、North-Plus 及相关镜像站）的现代化全功能体验增强脚本。
 
-面向南加/魂加/北加/白加/东加等系列论坛（South-Plus、Soul-Plus、North-Plus 等相关镜像站）的现代全功能体验套件与脚本重构版。
+本项目继承自经典浏览器扩展 [FetchTheMoon/soul-plus-plus-chrome-extension](https://github.com/FetchTheMoon/soul-plus-plus-chrome-extension)（Soul++）与油猴移植版《南加北加论坛强化脚本（凛+）》（SleazyFork ID: 454120，**上游仍在持续维护**）。SoulPlus-Next 在紧跟上游最新代码的基础上，提供两个独立的分支版本：
 
-本项目直接继承自经典浏览器扩展项目 [FetchTheMoon/soul-plus-plus-chrome-extension](https://github.com/FetchTheMoon/soul-plus-plus-chrome-extension)（Soul++）及其后续油猴移植版（SleazyFork ID: 454120）。在保留上游经典无缝浏览体验的基础上，进行现代浏览器兼容性修复、草稿智能闭环保护、原生深色模式防冲突加固、键盘弹窗联动防护以及全镜像域名配置深度双向同步。
+- **SoulPlus-Next（增强版）**：激进改进，内置多项体验增强、性能优化与范围受限广告屏蔽。
+- **SoulPlus-Next Bugfix（纯净修复版）**：保守跟随上游，仅以最小侵入修复已知 Bug，方便偏好原汁原味的用户。
 
 ---
 
-## 上游溯源与演进关系
+## 为什么选择 SoulPlus-Next
 
-| 项目阶段 | 项目名称 | 开发者 / 维护者 | 状态与说明 |
-| :--- | :--- | :--- | :--- |
-| 原版上游扩展 | soul-plus-plus-chrome-extension | FetchTheMoon (水中捞月) | 经典 Chrome 扩展，由于商店政策限制已下架并归档 |
-| 移植维护版 | 南加北加论坛强化脚本 (凛+) | 遠坂凛 (tousakarin) | 油猴移植版 (SleazyFork 454120)，停更于 v100 |
-| 本项目 (Next) | **SoulPlus-Next (魂+ Next)** | jiozhaoyue | **当前活跃维护**：现代化重构、Bug修复、实时热更、跨镜像同步 |
-
----
-
-## 核心功能与特性
-
-### 1. 免刷新交互与智能草稿保护
-- 购买免刷新：异步获取帖子售价元数据并在当前视图就地完成购买，避免整页重新加载带来的打断感。
-- 免刷新回帖：异步提交回帖内容，自动定位至新增楼层并无缝更新页面上下文。
-- 智能草稿闭环机制：
-  - 编辑器自动实时将输入内容持久化至本地草稿池，意外关闭标签或切换网络时随时还原。
-  - 在免刷新回帖或普通回帖成功后，自动执行草稿池清理并重置编辑器状态，杜绝以往版本旧草稿残留弹出的顽疾。
-
-### 2. 现代暗黑模式与反色保护
-- 原生声明 color-scheme: dark，统一浏览器原生滚动条、表单按钮和输入框的深色渲染质感。
-- 动态注入 meta 标签 darkreader-lock，防止与 Dark Reader 等第三方反色扩展产生冲突导致文字发白或双重反色。
-- 修复原版 CSS 中属性语法错误（如 color: color:），消除控制台样式解析告警。
-
-### 3. 极速键盘导航与弹窗防误触
-- 支持使用 J 键与 K 键实现上一页与下一页的无延迟快捷翻页。
-- 弹窗上下文感知（Modal Guard）：当处于大图图墙模式（PicWall）、设置控制台（Dialog）或搜索输入状态时，自动抑制快捷键触发，避免看图与交互时发生意外翻页。
-
-### 4. 全镜像域名配置深度同步
-- 南+论坛拥有广泛的镜像域名生态（包括 south-plus.net、south-plus.org、soul-plus.net、north-plus.net、white-plus.net、east-plus.net 等）。
-- 重构配置存储层，优先采用 GM_getValue / GM_setValue 作为跨域单一事实来源，彻底解决以往依赖单一域名 localStorage 导致镜像站切换后偏好设置割裂与丢失的问题。
-
-### 5. 渲染性能优化与 SFW 贤者安全模式
-- 运用现代 CSS content-visibility: auto 特性，长帖子楼层与列表在视口外延迟绘制，有效减小长列表内存消耗并改善高刷屏滚动的帧率稳定性。
-- SFW 贤者安全模式：敏感图片即时滤镜脱敏与头像替换，去除滚动懒加载图片时的明暗闪烁。
+- **不与上游冲突**：元数据、更新源、存储键与上游完全独立，`@namespace`、`@updateURL`、`@downloadURL` 均指向本仓库，绝不会劫持或覆盖凛版更新。
+- **绝不与凛版同时运行**：内置冲突检测，若检测到凛版或另一分支同时启用，后加载的脚本会自动停用并弹出醒目提示，避免双重注入。
+- **范围受限广告屏蔽**：只隐藏页面顶部 `#header` 内已知的固定推广位，**不拦截任何网络请求、不删除页面 DOM 节点**，与 uBlock Origin / AdGuard 等反广告扩展和平共存、互不干扰。
+- **上游同步**：增强版完整同步上游最新代码，同时叠加自身增强；Bugfix 版基于上游最新源码，仅保留 5 处最小修复。
 
 ---
 
-## 仓库版本矩阵
+## 版本对比
 
-| 文件名 | 类型 | 说明 |
-| :--- | :--- | :--- |
-| [soul-plus-next.user.js](soul-plus-next.user.js) | 推荐强化版 (v101) | 包含完整功能：Bug修复、草稿清理、跨镜像同步、快捷键防护、性能优化 |
-| [soul-plus-next.bugfix.user.js](soul-plus-next.bugfix.user.js) | 纯净修复版 (v100.1) | 保持原版最小改动，仅修复 Illegal invocation、Dark Reader 样式与购买异常 |
-| [soul-plus-next.original.user.js](soul-plus-next.original.user.js) | 上游基线存档 (v100) | 原作者原始代码镜像存档（零修改），用于差异比对与合规审查 |
+| 特性 | SoulPlus-Next（增强版） | SoulPlus-Next Bugfix（纯净修复版） | 上游《凛+》 |
+| :--- | :---: | :---: | :---: |
+| 跟随上游最新代码 | 是（叠加增强） | 是（仅最小修复） | 上游本体 |
+| Fetch 上下文修复（Illegal invocation） | 是 | 是 | 否 |
+| 购买失败不整页刷新、即时展示原因 | 是 | 是 | 否 |
+| 暗黑模式 `color: color:` 语法修复 | 是 | 是 | 否 |
+| `color-scheme: dark` 原生暗黑适配 | 是 | 是 | 否 |
+| Dark Reader 防二次反色（`darkreader-lock`） | 是 | 是 | 否 |
+| 跨镜像域名 GM 配置同步 | 是 | 否 | 否 |
+| 免刷新回帖草稿自动清理 | 是 | 否 | 否 |
+| J / K 快捷翻页 + 弹窗防误触 | 是 | 否 | 否 |
+| 长列表 `content-visibility` 性能优化 | 是 | 否 | 否 |
+| 贤者模式图片遮罩增强（防闪烁） | 是 | 否 | 否 |
+| 范围受限顶部广告屏蔽（可开关） | 是 | 否 | 否 |
+| 同时启用冲突检测与提示 | 是 | 是 | 否 |
+| 独立更新源（不占用凛版） | 是 | 是 | 凛版自身更新源 |
+
+> 上游《凛+》持续维护中。SoulPlus-Next 只做增量增强，不替代、不冒充上游。
 
 ---
 
-## 安装指南
+## 核心功能
 
-### 前提环境
-请在支持 Userscript 的现代浏览器中安装任意一款脚本管理器：
+### 1. 免刷新交互与智能草稿保护（增强版）
+- **购买免刷新**：异步拉取售价元数据并就地完成购买，不清空当前浏览上下文。
+- **回帖免刷新**：异步提交回帖并定位到新增楼层。
+- **草稿自动保存与恢复**：输入内容实时保存到本地草稿池，意外关闭页面后可自动还原；回帖成功后自动清理草稿，避免旧草稿反复弹出。
+
+### 2. 现代暗黑模式与反色保护（双版本）
+- 原生声明 `color-scheme: dark`，统一滚动条、表单控件与输入框的深色渲染。
+- 动态注入 `darkreader-lock`，防止 Dark Reader 等第三方反色扩展导致文字发白或双重反色。
+- 修复原版 CSS 语法错误（`color: color:`），消除控制台样式告警。
+
+### 3. 极速键盘导航与弹窗防误触（增强版）
+- 支持 `J` / `K` 键快速翻页，无延迟。
+- 弹窗上下文感知：当处于图墙、设置面板、搜索输入等状态时自动抑制快捷键，避免误翻页。
+
+### 4. 跨镜像域名配置同步（增强版）
+- 南+ 镜像域名众多（`south-plus.net`、`south-plus.org`、`soul-plus.net`、`north-plus.net`、`white-plus.net`、`east-plus.net` 等）。
+- 配置存储以 GM 存储作为跨域单一事实来源，切换镜像站不丢失偏好设置。
+
+### 5. 渲染性能与贤者模式（增强版）
+- 使用 `content-visibility: auto` 延迟绘制屏幕外的长楼层与列表，改善滚动帧率。
+- SFW 贤者模式对敏感图片即时脱敏、替换头像，并消除懒加载图片时的明暗闪烁。
+
+### 6. 范围受限广告屏蔽（增强版）
+- 仅隐藏 `#header` 内已知的固定推广位（顶部 logo 右侧推广链接、导航下方推广图条等），不触及帖子内容与站点原生图片。
+- 可在脚本设置中随时开关，亦可关闭以完全还原原貌。
+- **不拦截网络请求、不移除 DOM 节点、不注入任何外部规则列表**，可与反广告扩展同时使用而不冲突。
+
+### 7. 冲突检测（双版本）
+- 当检测到同一页面同时启用了凛版或 SoulPlus-Next 的另一分支时，后加载的脚本会自动停止并向页面顶部弹出红色提示条，提醒用户只保留一个脚本。
+- 冲突检测通过 DOM 共享标记与上游特征文本完成，不依赖脚本沙箱共享变量，兼容 Tampermonkey、ScriptCat、Violentmonkey。
+
+---
+
+## 仓库文件说明
+
+| 文件名 | 说明 |
+| :--- | :--- |
+| [soul-plus-next.user.js](soul-plus-next.user.js) | **增强版**：上游最新代码 + 全部增强功能、广告屏蔽与冲突检测 |
+| [soul-plus-next.bugfix.user.js](soul-plus-next.bugfix.user.js) | **纯净修复版**：上游最新代码 + 5 处最小侵入修复与冲突检测 |
+| [soul-plus-next.original.user.js](soul-plus-next.original.user.js) | **上游基线存档**：上游原始代码镜像（零修改），用于差异比对与合规审查 |
+
+---
+
+## 安装
+
+### 前提
+安装任意一款支持 Userscript 的现代浏览器扩展：
 - [Tampermonkey](https://www.tampermonkey.net/)
 - [ScriptCat](https://docs.scriptcat.org/)
 - [Violentmonkey](https://violentmonkey.github.io/)
 
-### 安装地址与镜像源
+### 安装地址
 
-#### 推荐强化版 (SoulPlus-Next)
-- [GitHub 官方直链 (即时更新)](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js)
-- [jsDelivr 全球 CDN 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.user.js)
+**增强版 SoulPlus-Next**
+- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js)
+- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.user.js)
 
-#### 纯净修复版 (Bugfix Only)
-- [GitHub 官方直链](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js)
-- [jsDelivr 全球 CDN 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.bugfix.user.js)
+**纯净修复版 SoulPlus-Next Bugfix**
+- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js)
+- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.bugfix.user.js)
 
----
-
-## 实时更新机制说明
-
-为了保证脚本在发布后能够第一时间获取修复与功能更新，本项目采用全链路热更机制：
-
-1. 脚本元数据直连官方源：
-   在脚本头部内建 @updateURL 与 @downloadURL，统一指向 GitHub main 分支的原始发布地址。
-2. 自动化发布流：
-   每次向 main 分支提交代码后，GitHub Actions 自动化流水线将执行代码合规检测并构建 Release 产物。
-3. 客户端静默/自动感知：
-   当脚本管理器（如 Tampermonkey / ScriptCat）执行例行检查或用户手动点击检查更新时，客户端将实时拉取最新版本完成无缝升级。
+> 请只安装其中一个分支，不要与凛版同时启用。
 
 ---
 
-## 脚本市场发布操作指南
+## 自动更新
 
-### 1. 发布至 Sleazy Fork (Greasy Fork 成人分区)
-注意：由于论坛涉及成人内容，相关脚本在 Greasy Fork 体系下需归类于 Sleazy Fork。
-1. 登录 Sleazy Fork 平台。
-2. 点击右上角 "发布新脚本" (Post a script)。
-3. 打开本地 soul-plus-next.user.js，全选复制并粘贴到脚本源码输入框。
-4. 元数据标签 (@name, @version, @match, @updateURL 等) 将被自动解析。
-5. 填写版本更新说明并确认发布。
-
-### 2. 发布至 ScriptCat (脚本猫市场)
-1. 登录 ScriptCat 开发者控制台。
-2. 进入 "控制台" -> "发布脚本"。
-3. 粘贴 soul-plus-next.user.js 源码，确认识别的权限清单与域名列表。
-4. 勾选 MIT 开源许可证，提交即可在脚本猫市场公开展示。
+- 脚本头部内建 `@updateURL` 与 `@downloadURL`，统一指向本仓库 `main` 分支，**与凛版的更新地址完全独立**。
+- 向 `main` 分支提交代码后，GitHub Actions 自动校验三个脚本的完整性，并在打标签时构建 Release 产物。
+- 客户端在脚本管理器例行检查更新时自动拉取最新版本。
 
 ---
 
-## 支持的论坛镜像域名列表
+## 更新日志
 
-脚本适配以下全部论坛官方及镜像域名：
+### 当前版本
+- 上游基线同步至最新代码（跟随上游持续维护）。
+- 新增范围受限顶部广告屏蔽，支持设置面板开关，不改动 DOM、不拦截网络。
+- 新增跨脚本冲突检测：与凛版或另一分支同时启用时自动停用后加载者并顶部提示。
+- 重写全部元数据与文档，彻底剔除对凛版更新 URL 的引用，准确标注上游维护状态。
+- 清理界面中残留的旧项目名称，统一为“魂+ Next / SoulPlus-Next”。
+
+### 更早版本
+- 修复 Chromium / Edge 下 `Illegal invocation` 异步错误。
+- 修复暗黑模式 CSS 语法错误并注入 `darkreader-lock` 防止与 Dark Reader 冲突。
+- 购买异常时在销售框显示失败原因，不再无条件整页刷新。
+- 增强版新增免刷新回帖草稿清理、J/K 快捷翻页弹窗防误触、跨镜像 GM 配置同步、长列表 `content-visibility` 优化与贤者模式遮罩增强。
+
+---
+
+## 支持的镜像域名
+
 - south-plus.net / south-plus.org
 - soul-plus.net
 - north-plus.net
@@ -127,19 +149,19 @@
 
 ---
 
-## 更新日志
+## 常见问题
 
-### v101
-- 项目命名全面升级为 SoulPlus-Next (魂+ Next)，致敬原上游扩展 soul-plus-plus。
-- 修复免刷新回帖成功后原生表单提交事件拦截导致的草稿无法清理问题。
-- 快捷键翻页集成弹窗防误触保护，在图墙浏览或弹出设置面板时自动屏蔽 J/K 跳转。
-- 跨镜像配置存储层重构，采用 GM 存储作为主数据源，保障多镜像域数据无缝同步。
-- 脚本配置全自动化热更链接与双语元数据标签。
+**Q: 会和反广告插件（uBlock Origin、AdGuard 等）冲突吗？**
+A: 不会。本脚本的广告屏蔽只通过 CSS 隐藏 `#header` 内固定的已知推广位，不拦截网络请求、不移除 DOM 节点、不添加任何规则列表，与反广告扩展的功能互不重叠。
 
-### v100 (基线修复)
-- 修复 Chromium / Edge 浏览器环境下因脚本拦截导致的 Illegal invocation 异步错误。
-- 修复暗黑主题中 color 属性语法错误，注入防反色标记解决与 Dark Reader 的渲染冲突。
-- 优化购买逻辑，当返回异常信息时显示详细提示而非强行整页重载。
+**Q: 可以和凛版同时安装吗？**
+A: 可以同时安装，但同一页面只应启用一个。若同时启用，后加载的脚本会自动停止并弹出红色提示条，请到脚本管理器停用另一个后刷新。
+
+**Q: 两个分支该选哪个？**
+A: 想要完整增强、性能优化与广告屏蔽选「增强版」；只想保守跟随上游、只修 Bug 选「纯净修复版」。
+
+**Q: 脚本会自动更新到凛版吗？**
+A: 不会。本仓库所有脚本的 `@updateURL` / `@downloadURL` 均指向 `jiozhaoyue/soul-plus-next`，与凛版更新源完全隔离。
 
 ---
 
@@ -147,5 +169,11 @@
 
 - 本项目基于 [MIT License](LICENSE) 开源。
 - 致敬经典 Chrome 扩展 soul-plus-plus 原作者 FetchTheMoon。
-- 感谢油猴移植版维护者 遠坂凛。
-- 后续维护、重构与持续更新由 jiozhaoyue 负责。
+- 感谢油猴移植版《南加北加论坛强化脚本（凛+）》维护者 遠坂凛（tousakarin），上游仍在持续更新。
+- 后续维护、增强与重构由 jiozhaoyue 负责。
+
+---
+
+## 免责声明
+
+本项目仅用于学习与个人使用，所有脚本按“现状”提供，不附带任何明示或暗示的担保。使用本脚本产生的任何后果由使用者自行承担。
