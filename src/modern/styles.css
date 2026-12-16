@@ -1,9 +1,10 @@
-/* Modern skin + component layer for SoulPlus-Next.
- * Purely additive: no legacy DOM is removed and no network behavior is changed.
+/* Modern skin line for deeper page coverage: toolbar, settings, lists, reading area.
+ * Purely additive overrides; never removes DOM nodes or changes behavior.
  */
 :root {
   --spn-surface: #ffffff;
   --spn-surface-muted: #f5f6f8;
+  --spn-surface-raised: #ffffff;
   --spn-border: #e3e6ec;
   --spn-text: #1c2430;
   --spn-text-muted: #667085;
@@ -12,11 +13,13 @@
   --spn-danger: #b00020;
   --spn-radius: 10px;
   --spn-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+  --spn-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 html.rinsp-dark-mode {
   --spn-surface: #1b1f27;
   --spn-surface-muted: #232936;
+  --spn-surface-raised: #222834;
   --spn-border: #333b4a;
   --spn-text: #e6e9ef;
   --spn-text-muted: #9aa4b5;
@@ -25,6 +28,7 @@ html.rinsp-dark-mode {
   --spn-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
+/* ---- tool bar ---- */
 .spn-modern-toolbar {
   position: sticky;
   top: 0;
@@ -37,6 +41,7 @@ html.rinsp-dark-mode {
   background: var(--spn-surface);
   border-bottom: 1px solid var(--spn-border);
   box-shadow: var(--spn-shadow);
+  font-family: var(--spn-font);
   font-size: 13px;
   line-height: 1.5;
   color: var(--spn-text);
@@ -72,6 +77,7 @@ html.rinsp-dark-mode {
   margin-left: auto;
 }
 
+/* ---- buttons ---- */
 .spn-btn {
   appearance: none;
   border: 1px solid var(--spn-border);
@@ -79,6 +85,7 @@ html.rinsp-dark-mode {
   color: var(--spn-text);
   border-radius: var(--spn-radius);
   padding: 5px 11px;
+  font-family: var(--spn-font);
   font-size: 12.5px;
   line-height: 1.4;
   cursor: pointer;
@@ -92,6 +99,11 @@ html.rinsp-dark-mode {
   background: var(--spn-primary-soft);
 }
 
+.spn-btn:focus-visible {
+  outline: 2px solid var(--spn-primary);
+  outline-offset: 2px;
+}
+
 .spn-btn.spn-btn-primary {
   background: var(--spn-primary);
   border-color: var(--spn-primary);
@@ -103,20 +115,22 @@ html.rinsp-dark-mode {
   color: #fff;
 }
 
+/* ---- settings / quick panel ---- */
 .spn-panel {
   position: fixed;
   top: 56px;
   right: 16px;
   z-index: 9500;
-  width: min(420px, calc(100vw - 32px));
+  width: min(440px, calc(100vw - 32px));
   max-height: min(76vh, 720px);
   overflow: auto;
-  background: var(--spn-surface);
+  background: var(--spn-surface-raised, var(--spn-surface));
   color: var(--spn-text);
   border: 1px solid var(--spn-border);
   border-radius: 14px;
   box-shadow: var(--spn-shadow);
   padding: 14px 16px;
+  font-family: var(--spn-font);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -133,7 +147,7 @@ html.rinsp-dark-mode {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--spn-border);
 }
 
@@ -150,6 +164,7 @@ html.rinsp-dark-mode {
   font-size: 12px;
 }
 
+/* ---- switch ---- */
 .spn-switch {
   position: relative;
   display: inline-flex;
@@ -166,6 +181,7 @@ html.rinsp-dark-mode {
   height: 100%;
   margin: 0;
   cursor: pointer;
+  z-index: 1;
 }
 
 .spn-switch .spn-track {
@@ -196,6 +212,7 @@ html.rinsp-dark-mode {
   transform: translateX(16px);
 }
 
+/* ---- toast ---- */
 .spn-toast {
   position: fixed;
   right: 18px;
@@ -207,10 +224,21 @@ html.rinsp-dark-mode {
   color: var(--spn-text);
   border: 1px solid var(--spn-border);
   box-shadow: var(--spn-shadow);
+  font-family: var(--spn-font);
   font-size: 13px;
 }
 
-/* Modernize the legacy settings panel visuals when the component layer is active. */
+/* ---- modernize legacy chrome ---- */
+html.spn-modern-ui body {
+  font-family: var(--spn-font);
+}
+
+html.spn-modern-ui #header,
+html.spn-modern-ui #mainNav,
+html.spn-modern-ui #breadcrumbs {
+  font-family: var(--spn-font);
+}
+
 html.spn-modern-ui .rinsp-config-panel {
   border-radius: var(--spn-radius);
 }
@@ -231,6 +259,19 @@ html.spn-modern-ui .rinsp-config-list > dt:hover {
 html.spn-modern-ui input[type='checkbox'],
 html.spn-modern-ui input[type='radio'] {
   accent-color: var(--spn-primary);
+}
+
+/* reading area: comfortable line height and readable typography */
+html.spn-modern-ui .tpc_content {
+  line-height: 1.75;
+}
+
+html.spn-modern-ui .t5.t2 {
+  transition: background 0.12s ease;
+}
+
+html.spn-modern-ui .tr3.tac:hover {
+  background: var(--spn-surface-muted);
 }
 
 @media (max-width: 640px) {

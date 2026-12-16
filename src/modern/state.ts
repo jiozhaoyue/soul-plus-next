@@ -1,4 +1,8 @@
-/* Shared state helpers for the modern layer. */
+/* Shared state helpers for the modern layer.
+ * Reads/writes the same GM + localStorage keys used by the legacy core so both UIs
+ * stay in sync (legacy key: my_config#<uid>; modern toggles use soulplus-* mirrors).
+ */
+
 export type ToggleKey = 'hideHeaderAds' | 'darkMode';
 
 const STORAGE_KEYS: Record<ToggleKey, string> = {
@@ -46,7 +50,43 @@ export function setToggle(key: ToggleKey, enabled: boolean): void {
   gmSet(STORAGE_KEYS[key], raw);
   if (key === 'hideHeaderAds') {
     document.body && document.body.classList.toggle('rinsp-hide-header-ads', enabled);
+    // Also sync into the legacy my_config entry when a user id can be found.
+    syncLegacyMainConfig('hideHeaderAds', enabled);
   } else if (key === 'darkMode') {
     document.documentElement.classList.toggle('rinsp-dark-mode', enabled);
+    try {
+      if (enabled) gmSet('rinsp-dark-mode', '1');
+      else gmSet('rinsp-dark-mode', null);
+    } catch (ignore) {}
   }
+}
+
+function findUserId(): string | null {
+  const userWrap = document.querySelector('#user_info #showface .user-infoWraptwo');
+  if (userWrap) {
+    const m = userWrap.textContent?.match(/\sUID: +(\d+)\s/);
+    if (m) return m[1];
+  }
+  const selfInfo = document.querySelector('#menu_profile .ul2 a[href^="u.php?action-show-uid-"]');
+  if (selfInfo && selfInfo.textContent === '查看个人资料') {
+    const href = selfInfo.getAttribute('href') || '';
+    const id = href.substring(22);
+    if (id) return id;
+  }
+  return null;
+}
+
+function syncLegacyMainConfig(field: string, value: unknown): void {
+  try {
+    const uid = findUserId();
+    if (!uid) return;
+    const key = 'my_config#' + uid;
+    const raw = gmGet(key);
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+    if (cfg && typeof cfg === 'object') {
+      cfg[field] = value;
+      gmSet(key, JSON.stringify(cfg));
+    }
+  } catch (ignore) {}
 }

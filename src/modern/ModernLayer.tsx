@@ -1,6 +1,6 @@
-/* Preact modern chrome: sticky toolbar + settings panel. */
+/* Preact modern chrome: sticky toolbar + quick settings panel + toast. */
 import { h, FunctionComponent } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { getToggle, setToggle } from './state';
 
 export interface ModernLayerProps {
@@ -47,8 +47,25 @@ const SettingsPanel: FunctionComponent<{ onClose: () => void }> = ({ onClose }) 
         </div>
         <Switch checked={dark} onChange={toggleDark} />
       </div>
+      <div class="spn-row">
+        <div>
+          <div class="spn-row-label">快捷导航</div>
+          <div class="spn-row-note">回到页面顶部、打开个人设置页或功能简介帖</div>
+        </div>
+        <div style={{ display: 'flex', gap: '6px' }}>
+          <button class="spn-btn" type="button" onClick={() => document.getElementById('toptool')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            顶部
+          </button>
+          <button class="spn-btn" type="button" onClick={() => window.open(document.location.origin + '/u.php', '_blank')}>
+            设置页
+          </button>
+          <button class="spn-btn" type="button" onClick={() => window.open(document.location.origin + '/read.php?tid-2086932.html', '_blank')}>
+            简介
+          </button>
+        </div>
+      </div>
       <div class="spn-row" style={{ borderBottom: '0', paddingBottom: '2px' }}>
-        <span class="spn-row-note">更多选项请打开个人首页的 original 设置面板。</span>
+        <span class="spn-row-note">完整选项位于个人首页的原始设置面板。</span>
         <button class="spn-btn" type="button" onClick={onClose}>
           关闭
         </button>
@@ -59,6 +76,21 @@ const SettingsPanel: FunctionComponent<{ onClose: () => void }> = ({ onClose }) 
 
 export const ModernToolbar: FunctionComponent<ModernLayerProps> = ({ onOpenSettings }) => {
   const [panelOpen, setPanelOpen] = useState(false);
+  const [dark, setDark] = useState(getToggle('darkMode'));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPanelOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const toggleDarkQuick = () => {
+    const next = !dark;
+    setDark(next);
+    setToggle('darkMode', next);
+  };
 
   return (
     <>
@@ -71,8 +103,11 @@ export const ModernToolbar: FunctionComponent<ModernLayerProps> = ({ onOpenSetti
           <button class="spn-btn spn-btn-primary" type="button" onClick={onOpenSettings}>
             设置
           </button>
-          <button class="spn-btn" type="button" onClick={() => setPanelOpen(true)}>
+          <button class="spn-btn" type="button" onClick={() => setPanelOpen((v) => !v)}>
             快捷开关
+          </button>
+          <button class="spn-btn" type="button" onClick={toggleDarkQuick} aria-pressed={dark}>
+            {dark ? '☀ 亮色' : '☾ 暗黑'}
           </button>
           <button
             class="spn-btn"

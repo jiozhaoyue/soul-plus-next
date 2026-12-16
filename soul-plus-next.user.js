@@ -17581,17 +17581,17 @@ ${userHashId}`
       });
     }
     function cyrb53(str, seed) {
-      let h1 = 3735928559 ^ seed, h2 = 1103547991 ^ seed;
+      let h1 = 3735928559 ^ seed, h22 = 1103547991 ^ seed;
       for (let i3 = 0, ch; i3 < str.length; i3++) {
         ch = str.charCodeAt(i3);
         h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
+        h22 = Math.imul(h22 ^ ch, 1597334677);
       }
       h1 = Math.imul(h1 ^ h1 >>> 16, 2246822507);
-      h1 ^= Math.imul(h2 ^ h2 >>> 13, 3266489909);
-      h2 = Math.imul(h2 ^ h2 >>> 16, 2246822507);
-      h2 ^= Math.imul(h1 ^ h1 >>> 13, 3266489909);
-      return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+      h1 ^= Math.imul(h22 ^ h22 >>> 13, 3266489909);
+      h22 = Math.imul(h22 ^ h22 >>> 16, 2246822507);
+      h22 ^= Math.imul(h1 ^ h1 >>> 13, 3266489909);
+      return 4294967296 * (2097151 & h22) + (h1 >>> 0);
     }
     function checkDevMode() {
       return localStorage.getItem("RIN_PLUS_DEV_MODE") === "1";
@@ -17913,13 +17913,13 @@ ${userHashId}`
     }
   }
   function L(n2, l3, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h2, p3, v3, y3, _2, g2 = t3 && t3.__k || w, m3 = l3.length;
-    for (f4 = T(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h2 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n2, p3, h2, i3, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h2.ref != p3.ref && (h2.ref && J(h2.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n2), h2.__e && (h2.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
+    var s3, h3, p3, v3, y3, _2, g2 = t3 && t3.__k || w, m3 = l3.length;
+    for (f4 = T(u4, l3, g2, f4, m3), s3 = 0; s3 < m3; s3++) null != (p3 = u4.__k[s3]) && (h3 = -1 != p3.__i && g2[p3.__i] || d, p3.__i = s3, _2 = q(n2, p3, h3, i3, r3, o3, e3, f4, c3, a3), v3 = p3.__e, p3.ref && h3.ref != p3.ref && (h3.ref && J(h3.ref, null, p3), a3.push(p3.ref, p3.__c || v3, p3)), null == y3 && null != v3 && (y3 = v3), 4 & p3.__u ? (f4 = j(p3, f4, n2), h3.__e && (h3.__e = null)) : "function" == typeof p3.type && void 0 !== _2 ? f4 = _2 : v3 && (f4 = v3.nextSibling), p3.__u &= -7);
     return u4.__e = y3, f4;
   }
   function T(n2, l3, u4, t3, i3) {
-    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h2 = 0;
-    for (n2.__k = new Array(i3), r3 = 0; r3 < i3; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n2.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n2.__k[r3] = x(S, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n2.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n2.__k[r3] = o3, f4 = r3 + h2, o3.__ = n2, o3.__b = n2.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i3 > a3 ? h2-- : i3 < a3 && h2++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h2-- : c3 == f4 + 1 ? h2++ : (c3 > f4 ? h2-- : h2++, o3.__u |= 4))) : n2.__k[r3] = null;
+    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h3 = 0;
+    for (n2.__k = new Array(i3), r3 = 0; r3 < i3; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n2.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n2.__k[r3] = x(S, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n2.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n2.__k[r3] = o3, f4 = r3 + h3, o3.__ = n2, o3.__b = n2.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i3 > a3 ? h3-- : i3 < a3 && h3++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h3-- : c3 == f4 + 1 ? h3++ : (c3 > f4 ? h3-- : h3++, o3.__u |= 4))) : n2.__k[r3] = null;
     if (s3) for (r3 = 0; r3 < a3; r3++) null != (e3 = u4[r3]) && 0 == (2 & e3.__u) && (e3.__e == t3 && (t3 = $(e3)), K(e3, e3));
     return t3;
   }
@@ -17975,11 +17975,11 @@ ${userHashId}`
     };
   }
   function q(n2, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h2, p3, v3, y3, d3, _2, k3, x2, M, I2, P2, A2, H2, T2, j3, F = u4.type;
+    var s3, h3, p3, v3, y3, d3, _2, k3, x2, M, I2, P2, A2, H2, T2, j3, F = u4.type;
     if (void 0 !== u4.constructor) return null;
     128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
     n: if ("function" == typeof F) {
-      h2 = e3.length;
+      h3 = e3.length;
       try {
         if (x2 = u4.props, M = F.prototype && F.prototype.render, I2 = (s3 = F.contextType) && i3[s3.__c], P2 = s3 ? I2 ? I2.props.value : s3.__ : i3, t3.__c ? k3 = (p3 = u4.__c = t3.__c).__ = p3.__E : (M ? u4.__c = p3 = new F(x2, P2) : (u4.__c = p3 = new C(x2, P2), p3.constructor = F, p3.render = Q), I2 && I2.sub(p3), p3.state || (p3.state = {}), p3.__n = i3, v3 = p3.__d = true, p3.__h = [], p3._sb = []), M && null == p3.__s && (p3.__s = p3.state), M && null != F.getDerivedStateFromProps && (p3.__s == p3.state && (p3.__s = m({}, p3.__s)), m(p3.__s, F.getDerivedStateFromProps(x2, p3.__s))), y3 = p3.props, d3 = p3.state, p3.__v = u4, v3) M && null == F.getDerivedStateFromProps && null != p3.componentWillMount && p3.componentWillMount(), M && null != p3.componentDidMount && p3.__h.push(p3.componentDidMount);
         else {
@@ -17999,7 +17999,7 @@ ${userHashId}`
         } while (p3.__d && ++H2 < 25);
         p3.state = p3.__s, null != p3.getChildContext && (i3 = m(m({}, i3), p3.getChildContext())), M && !v3 && null != p3.getSnapshotBeforeUpdate && (_2 = p3.getSnapshotBeforeUpdate(y3, d3)), T2 = null != s3 && s3.type === S && null == s3.key ? E(s3.props.children) : s3, f4 = L(n2, g(T2) ? T2 : [T2], u4, t3, i3, r3, o3, e3, f4, c3, a3), p3.base = u4.__e, u4.__u &= -161, p3.__h.length && e3.push(p3), k3 && (p3.__E = p3.__ = null);
       } catch (n3) {
-        if (e3.length = h2, u4.__v = null, c3 || null != o3) {
+        if (e3.length = h3, u4.__v = null, c3 || null != o3) {
           if (n3.then) {
             for (u4.__u |= c3 ? 160 : 128; f4 && 8 == f4.nodeType && f4.nextSibling; ) f4 = f4.nextSibling;
             null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
@@ -18029,7 +18029,7 @@ ${userHashId}`
     return "object" != typeof n2 || null == n2 || n2.__b > 0 ? n2 : g(n2) ? n2.map(E) : void 0 !== n2.constructor ? null : m({}, n2);
   }
   function G(u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h2, p3, v3, y3, w3, _2, m3 = i3.props || d, k3 = t3.props, x2 = t3.type;
+    var s3, h3, p3, v3, y3, w3, _2, m3 = i3.props || d, k3 = t3.props, x2 = t3.type;
     if ("svg" == x2 ? o3 = "http://www.w3.org/2000/svg" : "math" == x2 ? o3 = "http://www.w3.org/1998/Math/MathML" : o3 || (o3 = "http://www.w3.org/1999/xhtml"), null != e3) {
       for (s3 = 0; s3 < e3.length; s3++) if ((y3 = e3[s3]) && "setAttribute" in y3 == !!x2 && (x2 ? y3.localName == x2 : 3 == y3.nodeType)) {
         u4 = y3, e3[s3] = null;
@@ -18044,8 +18044,8 @@ ${userHashId}`
     else {
       if (e3 = "textarea" == x2 && null != k3.defaultValue ? null : e3 && n.call(u4.childNodes), !c3 && null != e3) for (m3 = {}, s3 = 0; s3 < u4.attributes.length; s3++) m3[(y3 = u4.attributes[s3]).name] = y3.value;
       for (s3 in m3) y3 = m3[s3], "dangerouslySetInnerHTML" == s3 ? p3 = y3 : "children" == s3 || s3 in k3 || "value" == s3 && "defaultValue" in k3 || "checked" == s3 && "defaultChecked" in k3 || N(u4, s3, null, y3, o3);
-      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h2 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _2 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
-      if (h2) c3 || p3 && (h2.__html == p3.__html || h2.__html == u4.innerHTML) || (u4.innerHTML = h2.__html), t3.__k = [];
+      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h3 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _2 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
+      if (h3) c3 || p3 && (h3.__html == p3.__html || h3.__html == u4.innerHTML) || (u4.innerHTML = h3.__html), t3.__k = [];
       else if (p3 && (u4.innerHTML = ""), L("template" == t3.type ? u4.content : u4, g(v3) ? v3 : [v3], t3, i3, r3, "foreignObject" == x2 ? "http://www.w3.org/1999/xhtml" : o3, e3, f4, e3 ? e3[0] : i3.__k && $(i3, 0), c3, a3), null != e3) for (s3 = e3.length; s3--; ) b(e3[s3]);
       c3 && "textarea" != x2 || (s3 = "value", "progress" == x2 && null == w3 ? u4.removeAttribute("value") : null != w3 && (w3 !== u4[s3] || "progress" == x2 && !w3 || "option" == x2 && w3 != m3[s3]) && N(u4, s3, w3, m3[s3], o3), s3 = "checked", null != _2 && _2 != u4[s3] && N(u4, s3, _2, m3[s3], o3));
     }
@@ -18154,6 +18154,10 @@ ${userHashId}`
     }
     return o3.__N || o3.__;
   }
+  function h2(n2, u4) {
+    var i3 = s2(t2++, 3);
+    !c2.__s && C2(i3.__H, u4) && (i3.__ = n2, i3.u = u4, r2.__H.__h.push(i3));
+  }
   function j2() {
     for (var n2; n2 = f2.shift(); ) {
       var t3 = n2.__H;
@@ -18218,6 +18222,11 @@ ${userHashId}`
     var t3 = r2;
     n2.__c = n2.__(), r2 = t3;
   }
+  function C2(n2, t3) {
+    return !n2 || n2.length !== t3.length || t3.some(function(t4, r3) {
+      return t4 !== n2[r3];
+    });
+  }
   function D2(n2, t3) {
     return "function" == typeof t3 ? t3(n2) : t3;
   }
@@ -18265,8 +18274,43 @@ ${userHashId}`
     gmSet(STORAGE_KEYS[key], raw);
     if (key === "hideHeaderAds") {
       document.body && document.body.classList.toggle("rinsp-hide-header-ads", enabled);
+      syncLegacyMainConfig("hideHeaderAds", enabled);
     } else if (key === "darkMode") {
       document.documentElement.classList.toggle("rinsp-dark-mode", enabled);
+      try {
+        if (enabled) gmSet("rinsp-dark-mode", "1");
+        else gmSet("rinsp-dark-mode", null);
+      } catch (ignore) {
+      }
+    }
+  }
+  function findUserId() {
+    const userWrap = document.querySelector("#user_info #showface .user-infoWraptwo");
+    if (userWrap) {
+      const m3 = userWrap.textContent?.match(/\sUID: +(\d+)\s/);
+      if (m3) return m3[1];
+    }
+    const selfInfo = document.querySelector('#menu_profile .ul2 a[href^="u.php?action-show-uid-"]');
+    if (selfInfo && selfInfo.textContent === "\u67E5\u770B\u4E2A\u4EBA\u8D44\u6599") {
+      const href = selfInfo.getAttribute("href") || "";
+      const id = href.substring(22);
+      if (id) return id;
+    }
+    return null;
+  }
+  function syncLegacyMainConfig(field, value) {
+    try {
+      const uid = findUserId();
+      if (!uid) return;
+      const key = "my_config#" + uid;
+      const raw = gmGet(key);
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      if (cfg && typeof cfg === "object") {
+        cfg[field] = value;
+        gmSet(key, JSON.stringify(cfg));
+      }
+    } catch (ignore) {
     }
   }
 
@@ -18316,14 +18360,38 @@ ${userHashId}`
         ] }),
         /* @__PURE__ */ u3(Switch, { checked: dark, onChange: toggleDark })
       ] }),
+      /* @__PURE__ */ u3("div", { class: "spn-row", children: [
+        /* @__PURE__ */ u3("div", { children: [
+          /* @__PURE__ */ u3("div", { class: "spn-row-label", children: "\u5FEB\u6377\u5BFC\u822A" }),
+          /* @__PURE__ */ u3("div", { class: "spn-row-note", children: "\u56DE\u5230\u9875\u9762\u9876\u90E8\u3001\u6253\u5F00\u4E2A\u4EBA\u8BBE\u7F6E\u9875\u6216\u529F\u80FD\u7B80\u4ECB\u5E16" })
+        ] }),
+        /* @__PURE__ */ u3("div", { style: { display: "flex", gap: "6px" }, children: [
+          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: () => document.getElementById("toptool")?.scrollIntoView({ behavior: "smooth", block: "start" }), children: "\u9876\u90E8" }),
+          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: () => window.open(document.location.origin + "/u.php", "_blank"), children: "\u8BBE\u7F6E\u9875" }),
+          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: () => window.open(document.location.origin + "/read.php?tid-2086932.html", "_blank"), children: "\u7B80\u4ECB" })
+        ] })
+      ] }),
       /* @__PURE__ */ u3("div", { class: "spn-row", style: { borderBottom: "0", paddingBottom: "2px" }, children: [
-        /* @__PURE__ */ u3("span", { class: "spn-row-note", children: "\u66F4\u591A\u9009\u9879\u8BF7\u6253\u5F00\u4E2A\u4EBA\u9996\u9875\u7684 original \u8BBE\u7F6E\u9762\u677F\u3002" }),
+        /* @__PURE__ */ u3("span", { class: "spn-row-note", children: "\u5B8C\u6574\u9009\u9879\u4F4D\u4E8E\u4E2A\u4EBA\u9996\u9875\u7684\u539F\u59CB\u8BBE\u7F6E\u9762\u677F\u3002" }),
         /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: onClose, children: "\u5173\u95ED" })
       ] })
     ] });
   };
   var ModernToolbar = ({ onOpenSettings }) => {
     const [panelOpen, setPanelOpen] = d2(false);
+    const [dark, setDark] = d2(getToggle("darkMode"));
+    h2(() => {
+      const onKey = (e3) => {
+        if (e3.key === "Escape") setPanelOpen(false);
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, []);
+    const toggleDarkQuick = () => {
+      const next = !dark;
+      setDark(next);
+      setToggle("darkMode", next);
+    };
     return /* @__PURE__ */ u3(S, { children: [
       /* @__PURE__ */ u3("div", { class: "spn-modern-toolbar", role: "navigation", "aria-label": "SoulPlus-Next \u5FEB\u6377\u5DE5\u5177\u6761", children: [
         /* @__PURE__ */ u3("div", { class: "spn-brand", children: [
@@ -18332,7 +18400,8 @@ ${userHashId}`
         ] }),
         /* @__PURE__ */ u3("div", { class: "spn-actions", children: [
           /* @__PURE__ */ u3("button", { class: "spn-btn spn-btn-primary", type: "button", onClick: onOpenSettings, children: "\u8BBE\u7F6E" }),
-          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: () => setPanelOpen(true), children: "\u5FEB\u6377\u5F00\u5173" }),
+          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: () => setPanelOpen((v3) => !v3), children: "\u5FEB\u6377\u5F00\u5173" }),
+          /* @__PURE__ */ u3("button", { class: "spn-btn", type: "button", onClick: toggleDarkQuick, "aria-pressed": dark, children: dark ? "\u2600 \u4EAE\u8272" : "\u263E \u6697\u9ED1" }),
           /* @__PURE__ */ u3(
             "button",
             {
@@ -18349,7 +18418,7 @@ ${userHashId}`
   };
 
   // src/modern/styles.css
-  var styles_default = "/* Modern skin + component layer for SoulPlus-Next.\n * Purely additive: no legacy DOM is removed and no network behavior is changed.\n */\n:root {\n  --spn-surface: #ffffff;\n  --spn-surface-muted: #f5f6f8;\n  --spn-border: #e3e6ec;\n  --spn-text: #1c2430;\n  --spn-text-muted: #667085;\n  --spn-primary: #2563eb;\n  --spn-primary-soft: #eaf1ff;\n  --spn-danger: #b00020;\n  --spn-radius: 10px;\n  --spn-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);\n}\n\nhtml.rinsp-dark-mode {\n  --spn-surface: #1b1f27;\n  --spn-surface-muted: #232936;\n  --spn-border: #333b4a;\n  --spn-text: #e6e9ef;\n  --spn-text-muted: #9aa4b5;\n  --spn-primary: #6ea8ff;\n  --spn-primary-soft: #263449;\n  --spn-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);\n}\n\n.spn-modern-toolbar {\n  position: sticky;\n  top: 0;\n  z-index: 9000;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 8px 14px;\n  margin: 0 0 10px;\n  background: var(--spn-surface);\n  border-bottom: 1px solid var(--spn-border);\n  box-shadow: var(--spn-shadow);\n  font-size: 13px;\n  line-height: 1.5;\n  color: var(--spn-text);\n  box-sizing: border-box;\n}\n\n.spn-modern-toolbar * {\n  box-sizing: border-box;\n}\n\n.spn-modern-toolbar .spn-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 700;\n  letter-spacing: 0.2px;\n  color: var(--spn-text);\n  white-space: nowrap;\n}\n\n.spn-modern-toolbar .spn-brand-dot {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  background: var(--spn-primary);\n  box-shadow: 0 0 0 4px var(--spn-primary-soft);\n}\n\n.spn-modern-toolbar .spn-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-left: auto;\n}\n\n.spn-btn {\n  appearance: none;\n  border: 1px solid var(--spn-border);\n  background: var(--spn-surface);\n  color: var(--spn-text);\n  border-radius: var(--spn-radius);\n  padding: 5px 11px;\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;\n  white-space: nowrap;\n}\n\n.spn-btn:hover {\n  border-color: var(--spn-primary);\n  color: var(--spn-primary);\n  background: var(--spn-primary-soft);\n}\n\n.spn-btn.spn-btn-primary {\n  background: var(--spn-primary);\n  border-color: var(--spn-primary);\n  color: #fff;\n}\n\n.spn-btn.spn-btn-primary:hover {\n  filter: brightness(1.08);\n  color: #fff;\n}\n\n.spn-panel {\n  position: fixed;\n  top: 56px;\n  right: 16px;\n  z-index: 9500;\n  width: min(420px, calc(100vw - 32px));\n  max-height: min(76vh, 720px);\n  overflow: auto;\n  background: var(--spn-surface);\n  color: var(--spn-text);\n  border: 1px solid var(--spn-border);\n  border-radius: 14px;\n  box-shadow: var(--spn-shadow);\n  padding: 14px 16px;\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n.spn-panel h2 {\n  margin: 0 0 10px;\n  font-size: 15px;\n  font-weight: 700;\n  color: var(--spn-text);\n}\n\n.spn-panel .spn-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 7px 0;\n  border-bottom: 1px solid var(--spn-border);\n}\n\n.spn-panel .spn-row:last-child {\n  border-bottom: 0;\n}\n\n.spn-panel .spn-row-label {\n  color: var(--spn-text);\n}\n\n.spn-panel .spn-row-note {\n  color: var(--spn-text-muted);\n  font-size: 12px;\n}\n\n.spn-switch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  width: 38px;\n  height: 22px;\n  flex: 0 0 auto;\n}\n\n.spn-switch input {\n  position: absolute;\n  opacity: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  cursor: pointer;\n}\n\n.spn-switch .spn-track {\n  width: 100%;\n  height: 100%;\n  border-radius: 999px;\n  background: var(--spn-border);\n  transition: background 0.16s ease;\n}\n\n.spn-switch .spn-thumb {\n  position: absolute;\n  left: 3px;\n  top: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  transition: transform 0.16s ease;\n}\n\n.spn-switch input:checked + .spn-track {\n  background: var(--spn-primary);\n}\n\n.spn-switch input:checked ~ .spn-thumb {\n  transform: translateX(16px);\n}\n\n.spn-toast {\n  position: fixed;\n  right: 18px;\n  bottom: 22px;\n  z-index: 9600;\n  padding: 9px 14px;\n  border-radius: 10px;\n  background: var(--spn-surface);\n  color: var(--spn-text);\n  border: 1px solid var(--spn-border);\n  box-shadow: var(--spn-shadow);\n  font-size: 13px;\n}\n\n/* Modernize the legacy settings panel visuals when the component layer is active. */\nhtml.spn-modern-ui .rinsp-config-panel {\n  border-radius: var(--spn-radius);\n}\n\nhtml.spn-modern-ui .rinsp-config-panel .u-h5 {\n  color: var(--spn-text);\n}\n\nhtml.spn-modern-ui .rinsp-config-list > dt {\n  border-radius: 6px;\n  transition: background 0.12s ease;\n}\n\nhtml.spn-modern-ui .rinsp-config-list > dt:hover {\n  background: var(--spn-surface-muted);\n}\n\nhtml.spn-modern-ui input[type='checkbox'],\nhtml.spn-modern-ui input[type='radio'] {\n  accent-color: var(--spn-primary);\n}\n\n@media (max-width: 640px) {\n  .spn-modern-toolbar {\n    flex-wrap: wrap;\n    gap: 8px;\n    padding: 8px 10px;\n  }\n\n  .spn-modern-toolbar .spn-actions {\n    margin-left: 0;\n    width: 100%;\n    overflow-x: auto;\n    flex-wrap: nowrap;\n  }\n\n  .spn-panel {\n    top: auto;\n    bottom: 12px;\n    right: 12px;\n    left: 12px;\n    width: auto;\n    max-height: 70vh;\n  }\n}\n";
+  var styles_default = "/* Modern skin line for deeper page coverage: toolbar, settings, lists, reading area.\n * Purely additive overrides; never removes DOM nodes or changes behavior.\n */\n:root {\n  --spn-surface: #ffffff;\n  --spn-surface-muted: #f5f6f8;\n  --spn-surface-raised: #ffffff;\n  --spn-border: #e3e6ec;\n  --spn-text: #1c2430;\n  --spn-text-muted: #667085;\n  --spn-primary: #2563eb;\n  --spn-primary-soft: #eaf1ff;\n  --spn-danger: #b00020;\n  --spn-radius: 10px;\n  --spn-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);\n  --spn-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;\n}\n\nhtml.rinsp-dark-mode {\n  --spn-surface: #1b1f27;\n  --spn-surface-muted: #232936;\n  --spn-surface-raised: #222834;\n  --spn-border: #333b4a;\n  --spn-text: #e6e9ef;\n  --spn-text-muted: #9aa4b5;\n  --spn-primary: #6ea8ff;\n  --spn-primary-soft: #263449;\n  --spn-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);\n}\n\n/* ---- tool bar ---- */\n.spn-modern-toolbar {\n  position: sticky;\n  top: 0;\n  z-index: 9000;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 8px 14px;\n  margin: 0 0 10px;\n  background: var(--spn-surface);\n  border-bottom: 1px solid var(--spn-border);\n  box-shadow: var(--spn-shadow);\n  font-family: var(--spn-font);\n  font-size: 13px;\n  line-height: 1.5;\n  color: var(--spn-text);\n  box-sizing: border-box;\n}\n\n.spn-modern-toolbar * {\n  box-sizing: border-box;\n}\n\n.spn-modern-toolbar .spn-brand {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 700;\n  letter-spacing: 0.2px;\n  color: var(--spn-text);\n  white-space: nowrap;\n}\n\n.spn-modern-toolbar .spn-brand-dot {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  background: var(--spn-primary);\n  box-shadow: 0 0 0 4px var(--spn-primary-soft);\n}\n\n.spn-modern-toolbar .spn-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-left: auto;\n}\n\n/* ---- buttons ---- */\n.spn-btn {\n  appearance: none;\n  border: 1px solid var(--spn-border);\n  background: var(--spn-surface);\n  color: var(--spn-text);\n  border-radius: var(--spn-radius);\n  padding: 5px 11px;\n  font-family: var(--spn-font);\n  font-size: 12.5px;\n  line-height: 1.4;\n  cursor: pointer;\n  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;\n  white-space: nowrap;\n}\n\n.spn-btn:hover {\n  border-color: var(--spn-primary);\n  color: var(--spn-primary);\n  background: var(--spn-primary-soft);\n}\n\n.spn-btn:focus-visible {\n  outline: 2px solid var(--spn-primary);\n  outline-offset: 2px;\n}\n\n.spn-btn.spn-btn-primary {\n  background: var(--spn-primary);\n  border-color: var(--spn-primary);\n  color: #fff;\n}\n\n.spn-btn.spn-btn-primary:hover {\n  filter: brightness(1.08);\n  color: #fff;\n}\n\n/* ---- settings / quick panel ---- */\n.spn-panel {\n  position: fixed;\n  top: 56px;\n  right: 16px;\n  z-index: 9500;\n  width: min(440px, calc(100vw - 32px));\n  max-height: min(76vh, 720px);\n  overflow: auto;\n  background: var(--spn-surface-raised, var(--spn-surface));\n  color: var(--spn-text);\n  border: 1px solid var(--spn-border);\n  border-radius: 14px;\n  box-shadow: var(--spn-shadow);\n  padding: 14px 16px;\n  font-family: var(--spn-font);\n  font-size: 13px;\n  line-height: 1.6;\n}\n\n.spn-panel h2 {\n  margin: 0 0 10px;\n  font-size: 15px;\n  font-weight: 700;\n  color: var(--spn-text);\n}\n\n.spn-panel .spn-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 8px 0;\n  border-bottom: 1px solid var(--spn-border);\n}\n\n.spn-panel .spn-row:last-child {\n  border-bottom: 0;\n}\n\n.spn-panel .spn-row-label {\n  color: var(--spn-text);\n}\n\n.spn-panel .spn-row-note {\n  color: var(--spn-text-muted);\n  font-size: 12px;\n}\n\n/* ---- switch ---- */\n.spn-switch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  width: 38px;\n  height: 22px;\n  flex: 0 0 auto;\n}\n\n.spn-switch input {\n  position: absolute;\n  opacity: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n\n.spn-switch .spn-track {\n  width: 100%;\n  height: 100%;\n  border-radius: 999px;\n  background: var(--spn-border);\n  transition: background 0.16s ease;\n}\n\n.spn-switch .spn-thumb {\n  position: absolute;\n  left: 3px;\n  top: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  transition: transform 0.16s ease;\n}\n\n.spn-switch input:checked + .spn-track {\n  background: var(--spn-primary);\n}\n\n.spn-switch input:checked ~ .spn-thumb {\n  transform: translateX(16px);\n}\n\n/* ---- toast ---- */\n.spn-toast {\n  position: fixed;\n  right: 18px;\n  bottom: 22px;\n  z-index: 9600;\n  padding: 9px 14px;\n  border-radius: 10px;\n  background: var(--spn-surface);\n  color: var(--spn-text);\n  border: 1px solid var(--spn-border);\n  box-shadow: var(--spn-shadow);\n  font-family: var(--spn-font);\n  font-size: 13px;\n}\n\n/* ---- modernize legacy chrome ---- */\nhtml.spn-modern-ui body {\n  font-family: var(--spn-font);\n}\n\nhtml.spn-modern-ui #header,\nhtml.spn-modern-ui #mainNav,\nhtml.spn-modern-ui #breadcrumbs {\n  font-family: var(--spn-font);\n}\n\nhtml.spn-modern-ui .rinsp-config-panel {\n  border-radius: var(--spn-radius);\n}\n\nhtml.spn-modern-ui .rinsp-config-panel .u-h5 {\n  color: var(--spn-text);\n}\n\nhtml.spn-modern-ui .rinsp-config-list > dt {\n  border-radius: 6px;\n  transition: background 0.12s ease;\n}\n\nhtml.spn-modern-ui .rinsp-config-list > dt:hover {\n  background: var(--spn-surface-muted);\n}\n\nhtml.spn-modern-ui input[type='checkbox'],\nhtml.spn-modern-ui input[type='radio'] {\n  accent-color: var(--spn-primary);\n}\n\n/* reading area: comfortable line height and readable typography */\nhtml.spn-modern-ui .tpc_content {\n  line-height: 1.75;\n}\n\nhtml.spn-modern-ui .t5.t2 {\n  transition: background 0.12s ease;\n}\n\nhtml.spn-modern-ui .tr3.tac:hover {\n  background: var(--spn-surface-muted);\n}\n\n@media (max-width: 640px) {\n  .spn-modern-toolbar {\n    flex-wrap: wrap;\n    gap: 8px;\n    padding: 8px 10px;\n  }\n\n  .spn-modern-toolbar .spn-actions {\n    margin-left: 0;\n    width: 100%;\n    overflow-x: auto;\n    flex-wrap: nowrap;\n  }\n\n  .spn-panel {\n    top: auto;\n    bottom: 12px;\n    right: 12px;\n    left: 12px;\n    width: auto;\n    max-height: 70vh;\n  }\n}\n";
 
   // src/modern/mount.tsx
   function injectStyles() {

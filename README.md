@@ -102,9 +102,9 @@ npm run check        # 语法检查
 
 | 文件名 | 说明 |
 | :--- | :--- |
-| [soul-plus-next.user.js](soul-plus-next.user.js) | **增强版**：上游最新代码 + 全部增强功能、广告屏蔽与冲突检测 |
-| [soul-plus-next.bugfix.user.js](soul-plus-next.bugfix.user.js) | **纯净修复版**：上游最新代码 + 5 处最小侵入修复与冲突检测 |
+| [soul-plus-next.user.js](soul-plus-next.user.js) | **增强版**：上游最新代码 + 全部增强功能、广告屏蔽、冲突检测与现代化界面组件 |
 | [soul-plus-next.original.user.js](soul-plus-next.original.user.js) | **上游基线存档**：上游原始代码镜像（零修改），用于差异比对与合规审查 |
+| `bugfix` 分支 | **纯净修复版**：独立分支维护（上游最新代码 + 5 处最小侵入修复 + 冲突检测），见 [bugfix 分支](https://github.com/jiozhaoyue/soul-plus-next/tree/bugfix) |
 
 ---
 
@@ -122,9 +122,9 @@ npm run check        # 语法检查
 - [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js)
 - [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.user.js)
 
-**纯净修复版 SoulPlus-Next Bugfix**
-- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.bugfix.user.js)
-- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@main/soul-plus-next.bugfix.user.js)
+**纯净修复版 SoulPlus-Next Bugfix（独立 `bugfix` 分支）**
+- [GitHub Raw（即时更新）](https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/bugfix/soul-plus-next.bugfix.user.js)
+- [jsDelivr 镜像](https://cdn.jsdelivr.net/gh/jiozhaoyue/soul-plus-next@bugfix/soul-plus-next.bugfix.user.js)
 
 > 请只安装其中一个分支，不要与凛版同时启用。
 
@@ -133,7 +133,7 @@ npm run check        # 语法检查
 ## 自动更新
 
 - 脚本头部内建 `@updateURL` 与 `@downloadURL`，统一指向本仓库 `main` 分支，**与凛版的更新地址完全独立**。
-- 向 `main` 分支提交代码后，GitHub Actions 自动校验三个脚本的完整性，并在打标签时构建 Release 产物。
+- 向 `main` 分支提交代码后，GitHub Actions 自动构建、类型检查并校验增强版脚本；`bugfix` 分支同样有独立校验与发布流程。
 - 客户端在脚本管理器例行检查更新时自动拉取最新版本。
 
 ---
