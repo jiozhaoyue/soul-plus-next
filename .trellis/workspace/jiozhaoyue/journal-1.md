@@ -106,3 +106,30 @@ Topics: [.trellis/research/2026-11-06-public-release-enhancer.md](../../research
 ### Status
 
 [OK] **Completed**
+
+
+## Session 4: TS+Preact 工程化与现代化界面改造（未完成项已落盘）
+<!-- trellis-session: v=2 fp=0247022cd7452c0c -->
+
+**Date**: 2026-12-16
+**Task**: TS+Preact 工程化与现代化界面改造（未完成项已落盘）
+**Branch**: `main`
+
+### Summary
+
+建立 TypeScript+esbuild+Preact 构建链路、独立 bugfix 分支、Preact 现代工具条/设置面板与皮肤；未完成的 legacy 拆分与设置面板接管写入 research 计划
+Topics: [.trellis/research/modernization-plan.md](../../research/modernization-plan.md)
+
+### Git Commits
+
+(No commits - planning session)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- 按 .trellis/research/modernization-plan.md 的 P1 继续把 legacy-core 拆分为 TS 模块
+- 按 P2 用 Preact 接管 /u.php 的设置面板并保持 GM 配置读写兼容
+- 按 P3 考虑接管快捷操作浮层与通知容器
