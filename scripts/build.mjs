@@ -15,7 +15,7 @@ const stableUrl = releaseChannel === 'pre'
   : 'https://github.com/jiozhaoyue/soul-plus-next/releases/latest/download/soul-plus-next.user.js';
 const meta = fs.readFileSync(metaPath, 'utf8')
   .trimEnd()
-  .replace(/^(// @(?:updateURL|downloadURL)\s+).*$/gm, `$1${stableUrl}`);
+  .replace(/^(\/\/ @(?:updateURL|downloadURL)\s+).*$/gm, `$1${stableUrl}`);
 
 await build({
   entryPoints: [entryPath],
