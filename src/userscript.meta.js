@@ -52,6 +52,6 @@
 // @run-at       document-start
 // @homepageURL  https://github.com/jiozhaoyue/soul-plus-next
 // @supportURL   https://github.com/jiozhaoyue/soul-plus-next/issues
-// @updateURL    https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js
-// @downloadURL  https://raw.githubusercontent.com/jiozhaoyue/soul-plus-next/main/soul-plus-next.user.js
+// @updateURL    https://github.com/jiozhaoyue/soul-plus-next/releases/latest/download/soul-plus-next.user.js
+// @downloadURL  https://github.com/jiozhaoyue/soul-plus-next/releases/latest/download/soul-plus-next.user.js
 // ==/UserScript==

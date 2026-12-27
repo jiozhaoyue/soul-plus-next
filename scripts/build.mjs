@@ -9,7 +9,13 @@ const entryPath = path.join(root, 'src', 'main.ts');
 const outPath = path.join(root, 'soul-plus-next.user.js');
 const tmpOut = path.join(root, 'node_modules', '.cache', 'soul-plus-next.bundle.js');
 
-const meta = fs.readFileSync(metaPath, 'utf8').trimEnd();
+const releaseChannel = process.env.SOULPLUS_RELEASE_CHANNEL === 'pre' ? 'pre' : 'stable';
+const stableUrl = releaseChannel === 'pre'
+  ? 'https://github.com/jiozhaoyue/soul-plus-next/releases/download/pre/soul-plus-next.user.js'
+  : 'https://github.com/jiozhaoyue/soul-plus-next/releases/latest/download/soul-plus-next.user.js';
+const meta = fs.readFileSync(metaPath, 'utf8')
+  .trimEnd()
+  .replace(/^(// @(?:updateURL|downloadURL)\s+).*$/gm, `$1${stableUrl}`);
 
 await build({
   entryPoints: [entryPath],
